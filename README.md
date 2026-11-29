@@ -1,81 +1,98 @@
 # DevTrack — Personal Learning & Project Tracker
 
-**A Full-Stack Application for Managing Learning Goals, Daily Tasks, and Personal Projects.**
-
-DevTrack is a full-stack web application that helps developers organize their learning journey, manage daily tasks, monitor project progress, and track personal development from a centralized dashboard.
-
-Built with **Next.js, NestJS, TypeScript, Prisma, and MySQL**, this project demonstrates practical full-stack development, REST API design, authentication, database management, frontend integration, and automated testing.
+A full-stack application for managing learning goals, daily tasks, and personal projects. DevTrack helps users organize their learning journey, track daily progress, manage project milestones, and monitor overall productivity through a centralized dashboard.
 
 ## Project Status
 
 **Under Active Development**
 
-Core features including authentication, learning goals, daily tasks, project tracking, and dashboard analytics have been implemented.
+Core features including authentication, learning goals, daily tasks, project tracking, project milestones, automatic progress calculation, and dashboard analytics have been implemented.
 
 ## Tech Stack
 
-| Layer | Technologies |
-|---|---|
-| Frontend | Next.js 16, React 19, TypeScript |
-| Backend | NestJS 12, TypeScript, Node.js |
-| Database | MySQL |
-| ORM | Prisma 7 |
-| Authentication | JWT, Passport, bcrypt |
-| Validation | class-validator, class-transformer |
-| Styling | Tailwind CSS 4 |
-| API Documentation | Swagger |
-| Testing | Vitest |
-| Package Management | npm Workspaces |
-| Version Control | Git, GitHub |
+### Frontend
+- Next.js 16
+- React 19
+- TypeScript
+- Tailwind CSS 4
+
+### Backend
+- NestJS 12
+- TypeScript
+- Prisma ORM 7
+- MySQL
+- Passport.js
+- JWT Authentication
+- bcrypt
+- class-validator
+- class-transformer
+
+### Development Tools
+- npm Workspaces
+- Vitest
+- Swagger / OpenAPI
+- Git and GitHub
 
 ## Features
 
 ### Authentication & Authorization
 
 - [x] User registration
-- [x] Secure password hashing with bcrypt
-- [x] User login and logout
-- [x] JWT authentication with Passport
-- [x] HTTP-only cookie-based authentication
-- [x] Protected API endpoints
-- [x] Current authenticated user retrieval
+- [x] User login
+- [x] User logout
+- [x] JWT-based authentication
+- [x] HTTP-only cookie authentication
+- [x] Protected API routes
+- [x] Current authenticated user endpoint
+- [x] Password hashing with bcrypt
 - [x] User-specific data ownership
 - [x] Unauthorized access protection
 
 ### Learning Goals Management
 
 - [x] Create learning goals
-- [x] Retrieve all goals
+- [x] View all goals
 - [x] Retrieve individual goals
-- [x] Update and delete goals
+- [x] Update goals
+- [x] Delete goals
 - [x] Mark goals as completed
-- [x] Search goals by title
-- [x] Filter by completion status
-- [x] Pagination
+- [x] Search goals
+- [x] Filter goals by status
+- [x] Pagination support
 - [x] User-specific goal management
 - [x] Frontend CRUD interface
+- [x] Delete confirmation modal
 
 ### Daily Task Management
 
 - [x] Create daily tasks
-- [x] Retrieve tasks
-- [x] Update and delete tasks
+- [x] View all tasks
+- [x] Retrieve individual tasks
+- [x] Update tasks
+- [x] Delete tasks
 - [x] Mark tasks as completed
 - [x] Manage task descriptions
-- [x] Set due dates
-- [x] Frontend CRUD interface
+- [x] Set task due dates
+- [x] Search tasks
+- [x] Filter tasks by completion status
+- [x] Pagination support
 - [x] User-specific task management
+- [x] Frontend CRUD interface
+- [x] Reusable date and time picker
 
 ### Project Tracking
 
-- [x] Create personal projects
-- [x] Retrieve project lists and individual projects
-- [x] Update and delete projects
-- [x] Project status management
-- [x] Track project progress (0–100%)
+- [x] Create projects
+- [x] View all projects
+- [x] Retrieve individual projects
+- [x] Update projects
+- [x] Delete projects
+- [x] Manage project status
 - [x] Set project start and end dates
-- [x] Frontend project management interface
+- [x] Track project progress (0–100%)
 - [x] User-specific project management
+- [x] Frontend project management interface
+- [x] Project Details page
 
 **Project Status Options:**
 - PLANNED
@@ -83,12 +100,41 @@ Core features including authentication, learning goals, daily tasks, project tra
 - COMPLETED
 - ON_HOLD
 
+### Project Milestones
+
+- [x] Create project milestones
+- [x] Retrieve milestones for a project
+- [x] Update milestones
+- [x] Delete milestones
+- [x] Manage milestone status
+- [x] Set milestone due dates
+- [x] Track milestone completion
+- [x] Project-specific milestone management
+- [x] Frontend milestone CRUD interface
+- [x] Automatic project progress calculation
+
+**Milestone Status Options:**
+- PENDING
+- IN_PROGRESS
+- COMPLETED
+
+**Automatic Project Progress Calculation:**
+
+Project progress is calculated based on completed milestones:
+
+`(Completed Milestones / Total Milestones) × 100`
+
+The calculated percentage is rounded to the nearest integer. Projects without milestones have 0% progress.
+
 ### Dashboard & Analytics
 
-- [x] Overview of learning goals
-- [x] Completed and pending goal statistics
-- [x] Daily task statistics
-- [x] Project statistics
+- [x] Dashboard overview
+- [x] Total goals statistics
+- [x] Completed and pending goals
+- [x] Total tasks statistics
+- [x] Completed and pending tasks
+- [x] Total projects statistics
+- [x] Completed projects statistics
 - [x] Average project progress
 - [x] Recent tasks
 - [x] Recent projects
@@ -99,24 +145,22 @@ Core features including authentication, learning goals, daily tasks, project tra
 - [x] Modular NestJS architecture
 - [x] Prisma ORM integration
 - [x] DTO-based request validation
-- [x] Custom validation pipes
-- [x] Global response interceptor
+- [x] Global ValidationPipe
+- [x] Custom response interceptor
 - [x] Global HTTP exception filter
-- [x] Application logging
-- [x] User ownership enforcement
-- [x] Unit testing with Vitest
-- [x] Swagger API documentation
+- [x] Reusable custom pipes
+- [x] Service and controller unit tests
+- [x] Protected resource ownership checks
 
 ## Application Screens
 
-The application includes the following main pages:
-
-| Page | Description |
+| Screen | Description |
 |---|---|
-| Dashboard | Overview of goals, tasks, projects, and progress |
-| Goals | Manage personal learning goals |
-| Tasks | Manage daily activities and due dates |
-| Projects | Track project status and progress |
+| Dashboard | View productivity statistics and recent activities |
+| Goals | Create, manage, search, and filter learning goals |
+| Tasks | Manage daily tasks with search, filtering, and pagination |
+| Projects | Create and manage personal projects |
+| Project Details | View project information, manage milestones, and track progress |
 | Login | Authenticate existing users |
 | Register | Create a new account |
 
@@ -125,7 +169,7 @@ The application includes the following main pages:
 ```text
 devtrack/
 ├── apps/
-│   ├── api/                         # NestJS backend
+│   ├── api/
 │   │   ├── prisma/
 │   │   │   ├── migrations/
 │   │   │   └── schema.prisma
@@ -134,25 +178,31 @@ devtrack/
 │   │   │   ├── common/
 │   │   │   ├── dashboard/
 │   │   │   ├── goals/
+│   │   │   ├── milestones/
 │   │   │   ├── prisma/
 │   │   │   ├── projects/
 │   │   │   ├── tasks/
+│   │   │   ├── generated/
 │   │   │   └── app.module.ts
 │   │   └── README.md
 │   │
-│   └── web/                         # Next.js frontend
+│   └── web/
 │       ├── app/
 │       │   ├── (auth)/
 │       │   ├── (dashboard)/
-│       │   ├── components/
-│       │   └── layout.tsx
-│       ├── lib/
-│       │   └── api/
-│       └── README.md
+│       │   │   ├── dashboard/
+│       │   │   ├── goals/
+│       │   │   ├── tasks/
+│       │   │   └── projects/
+│       │   │       └── [id]/
+│       │   ├── layout.tsx
+│       │   └── page.tsx
+│       ├── components/
+│       └── lib/
+│           └── api/
 │
 ├── package.json
 ├── package-lock.json
-├── .gitignore
 └── README.md
 ```
 
@@ -160,9 +210,9 @@ devtrack/
 
 ### Prerequisites
 
-Make sure you have installed:
+Make sure you have the following installed:
 
-- Node.js 24.x
+- Node.js 24.x or compatible newer release
 - npm 11.x
 - MySQL Server
 - Git
@@ -171,36 +221,27 @@ Make sure you have installed:
 
 ```bash
 git clone https://github.com/raselcsedev/dev-track.git
-
 cd dev-track
 ```
 
 ### 2. Install Dependencies
 
-Install dependencies for both applications from the root directory:
+Install dependencies for both applications from the project root:
 
 ```bash
 npm install
 ```
 
-### 3. Configure the Backend
+### 3. Configure Environment Variables
 
 Create an `.env` file inside `apps/api/`.
 
-Configure your database connection and JWT secret:
-
 ```env
-JWT_SECRET=your_strong_random_secret
 DATABASE_URL="mysql://USER:PASSWORD@localhost:3306/devtrack_db"
+JWT_SECRET="your_strong_random_secret"
 ```
 
-Replace the database username and password with your own credentials.
-
-**Important:** Never commit your `.env` file or expose your JWT secret.
-
-See [Backend Documentation](apps/api/README.md) for additional database configuration details.
-
-### 4. Configure the Frontend
+Replace the database username and password with your own MySQL credentials.
 
 Create an `.env.local` file inside `apps/web/`.
 
@@ -208,16 +249,17 @@ Create an `.env.local` file inside `apps/web/`.
 NEXT_PUBLIC_API_URL=http://localhost:3000
 ```
 
-### 5. Set Up the Database
+**Important:** Never commit your `.env` or `.env.local` files or expose your JWT secret.
 
-From the backend workspace, configure Prisma and apply the existing migrations according to the backend setup instructions.
+See [Backend Documentation](apps/api/README.md) for additional database configuration details.
+
+### 4. Set Up the Database
+
+From the backend workspace:
 
 ```bash
 cd apps/api
-
-npx prisma generate --config prisma7.config.ts
-
-npx prisma migrate deploy --config prisma7.config.ts
+npx prisma migrate dev --config prisma7.config.ts
 ```
 
 Return to the project root before starting the applications:
@@ -226,21 +268,17 @@ Return to the project root before starting the applications:
 cd ../..
 ```
 
-### 6. Run the Backend
+### 5. Run the Development Servers
 
 From the project root:
+
+**Start Backend:**
 
 ```bash
 npm run dev:api
 ```
 
-Backend:
-
-```text
-http://localhost:3000
-```
-
-### 7. Run the Frontend
+**Start Frontend:**
 
 Open another terminal at the project root:
 
@@ -248,13 +286,12 @@ Open another terminal at the project root:
 npm run dev:web
 ```
 
-Frontend:
+### 6. Open the Application
 
-```text
-http://localhost:3001
-```
-
-If port 3000 is already occupied by the backend, Next.js normally selects another available port.
+| Application | URL |
+|---|---|
+| Frontend | http://localhost:3001 |
+| Backend API | http://localhost:3000 |
 
 ## Available Root Scripts
 
@@ -265,33 +302,9 @@ If port 3000 is already occupied by the backend, Next.js normally selects anothe
 | `npm run build:api` | Build backend |
 | `npm run build:web` | Build frontend |
 
-### Backend Testing
-
-Run backend unit tests:
-
-```bash
-npm test --workspace=apps/api
-```
-
-Run tests in watch mode:
-
-```bash
-npm run test:watch --workspace=apps/api
-```
-
-Run test coverage:
-
-```bash
-npm run test:cov --workspace=apps/api
-```
-
 ## API Overview
 
-Base URL:
-
-```text
-http://localhost:3000
-```
+**Base URL:** `http://localhost:3000`
 
 All protected endpoints require authentication.
 
@@ -300,9 +313,9 @@ All protected endpoints require authentication.
 | Method | Endpoint | Description | Access |
 |---|---|---|---|
 | POST | `/auth/register` | Register a new user | Public |
-| POST | `/auth/login` | Authenticate a user | Public |
-| GET | `/auth/me` | Get current user | Protected |
-| POST | `/auth/logout` | Logout user | Protected |
+| POST | `/auth/login` | Login | Public |
+| GET | `/auth/me` | Get authenticated user | Protected |
+| POST | `/auth/logout` | Logout | Protected |
 
 Login establishes an HTTP-only authentication cookie.
 
@@ -311,32 +324,23 @@ Login establishes an HTTP-only authentication cookie.
 | Method | Endpoint | Description |
 |---|---|---|
 | POST | `/goals` | Create a goal |
-| GET | `/goals` | Get user's goals |
-| GET | `/goals/count` | Count goals |
+| GET | `/goals` | Get goals with search, filtering, and pagination |
 | GET | `/goals/:id` | Get a specific goal |
-| PUT | `/goals/:id` | Update a goal |
-| PATCH | `/goals/:id` | Partially update a goal |
+| PATCH | `/goals/:id` | Update a goal |
 | DELETE | `/goals/:id` | Delete a goal |
 
-**Query Parameters:**
+**Example query:**
 
 ```text
 GET /goals?search=NestJS&completed=false&page=1&limit=10
 ```
-
-| Parameter | Description |
-|---|---|
-| `search` | Search goals by title |
-| `completed` | Filter by completion status |
-| `page` | Page number |
-| `limit` | Number of records per page |
 
 ### Daily Tasks
 
 | Method | Endpoint | Description |
 |---|---|---|
 | POST | `/tasks` | Create a task |
-| GET | `/tasks` | Get user's tasks |
+| GET | `/tasks` | Get tasks with search, filtering, and pagination |
 | GET | `/tasks/:id` | Get a specific task |
 | PATCH | `/tasks/:id` | Update a task |
 | DELETE | `/tasks/:id` | Delete a task |
@@ -346,10 +350,21 @@ GET /goals?search=NestJS&completed=false&page=1&limit=10
 | Method | Endpoint | Description |
 |---|---|---|
 | POST | `/projects` | Create a project |
-| GET | `/projects` | Get user's projects |
+| GET | `/projects` | Get all projects |
 | GET | `/projects/:id` | Get a specific project |
 | PATCH | `/projects/:id` | Update a project |
 | DELETE | `/projects/:id` | Delete a project |
+
+### Project Milestones
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/projects/:projectId/milestones` | Create a milestone |
+| GET | `/projects/:projectId/milestones` | Get project milestones |
+| PATCH | `/projects/:projectId/milestones/:id` | Update a milestone |
+| DELETE | `/projects/:projectId/milestones/:id` | Delete a milestone |
+
+Project progress is automatically recalculated whenever milestones are created, updated, or deleted.
 
 ### Dashboard
 
@@ -363,8 +378,8 @@ The dashboard overview includes:
 - Total, completed, and pending tasks
 - Total and completed projects
 - Average project progress
-- Latest five tasks
-- Latest five projects
+- Recent tasks
+- Recent projects
 
 ## API Response Format
 
@@ -390,16 +405,17 @@ Error responses include status information, a message, timestamp, and request pa
 
 ## Testing & Build Status
 
-At the completion of Day 28:
+**At the completion of Day 30:**
 
 | Validation | Result |
 |---|---|
-| Backend unit tests | 44 tests passed |
+| Backend unit tests | 62 tests passed |
 | Backend production build | Successful |
-| Frontend TypeScript check | Successful |
 | Frontend production build | Successful |
-| Dashboard API testing | Successful |
-| Frontend integration testing | Successful |
+| Milestone API testing | Successful |
+| Milestone frontend integration testing | Successful |
+| Project progress calculation testing | Successful |
+| Manual browser testing | Successful |
 
 ## Documentation
 
@@ -410,7 +426,7 @@ At the completion of Day 28:
 
 DevTrack is being developed incrementally through a practical full-stack learning process:
 
-1. Understand the concept
+1. Understand the requirement
 2. Design and implement the feature
 3. Integrate frontend and backend
 4. Test API and UI functionality
@@ -419,20 +435,19 @@ DevTrack is being developed incrementally through a practical full-stack learnin
 
 ## Future Improvements
 
-Potential enhancements include:
-
 - [ ] Advanced search and filtering across all modules
 - [ ] Improved dashboard analytics and visualizations
-- [ ] Enhanced pagination for tasks and projects
+- [ ] Pagination for projects
 - [ ] Notifications and reminders
-- [ ] Deployment and production configuration
 - [ ] Additional automated integration and E2E tests
+- [ ] Production deployment
+- [ ] Improved user experience and accessibility
 
 ## Author
 
 **Md. Rasel Aktar**
 
-Frontend Developer | Full-Stack Development Learner
+Frontend Developer | Full-Stack Learner
 
 - GitHub: [@raselcsedev](https://github.com/raselcsedev)
 

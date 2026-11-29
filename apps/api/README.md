@@ -18,7 +18,7 @@ Built with NestJS, TypeScript, Prisma ORM, and MySQL.
 - class-validator
 - class-transformer
 - Vitest
-- Swagger
+- Swagger / OpenAPI
 
 ## Features
 
@@ -33,6 +33,7 @@ Built with NestJS, TypeScript, Prisma ORM, and MySQL.
 - [x] Protected API endpoints
 - [x] Current authenticated user profile
 - [x] User-specific resource ownership
+- [x] Unauthorized access protection
 
 ### Learning Goals
 
@@ -48,6 +49,8 @@ Built with NestJS, TypeScript, Prisma ORM, and MySQL.
 - [x] Completion status management
 - [x] Task descriptions
 - [x] Due date management
+- [x] Search and filtering
+- [x] Pagination
 - [x] User-specific task management
 
 ### Project Tracking
@@ -58,6 +61,40 @@ Built with NestJS, TypeScript, Prisma ORM, and MySQL.
 - [x] Start and end dates
 - [x] User-specific project management
 
+**Project Status Options:**
+
+- `PLANNED`
+- `IN_PROGRESS`
+- `COMPLETED`
+- `ON_HOLD`
+
+### Project Milestones
+
+- [x] Create project milestones
+- [x] Retrieve milestones for a project
+- [x] Update milestones
+- [x] Delete milestones
+- [x] Milestone status management
+- [x] Milestone due date management
+- [x] Project-specific milestone management
+- [x] Automatic project progress calculation
+
+**Milestone Status Options:**
+
+- `PENDING`
+- `IN_PROGRESS`
+- `COMPLETED`
+
+**Automatic Project Progress Calculation**
+
+Project progress is calculated using completed milestones:
+
+`(Completed Milestones / Total Milestones) × 100`
+
+The result is rounded to the nearest integer. Projects without milestones have 0% progress.
+
+Project progress is recalculated when milestones are created, updated, or deleted.
+
 ### Dashboard
 
 - [x] Goal statistics
@@ -66,22 +103,25 @@ Built with NestJS, TypeScript, Prisma ORM, and MySQL.
 - [x] Average project progress
 - [x] Recent tasks
 - [x] Recent projects
+- [x] Authenticated dashboard overview
 
 ### Backend Architecture
 
 - [x] Modular NestJS architecture
 - [x] Prisma database integration
 - [x] DTO-based request validation
+- [x] Global ValidationPipe
 - [x] Custom validation pipes
 - [x] Global response interceptor
 - [x] Global HTTP exception filter
 - [x] Application logging
+- [x] Resource ownership enforcement
 - [x] Unit testing with Vitest
 - [x] Swagger API documentation
 
 ## Project Structure
 
-```text
+```text id="m5q1vw"
 apps/api/
 ├── prisma/
 │   ├── migrations/
@@ -105,11 +145,15 @@ apps/api/
 │   ├── dashboard/
 │   ├── goals/
 │   │   └── dto/
+│   ├── milestones/
+│   │   └── dto/
 │   ├── projects/
 │   │   └── dto/
 │   ├── tasks/
 │   │   └── dto/
 │   ├── prisma/
+│   ├── generated/
+│   │   └── prisma/
 │   │
 │   ├── app.module.ts
 │   └── main.ts
@@ -122,7 +166,7 @@ apps/api/
 
 ## Prerequisites
 
-- Node.js 24.x
+- Node.js 24.x or compatible newer release
 - npm 11.x
 - MySQL Server
 - Git
@@ -131,7 +175,7 @@ apps/api/
 
 From the repository root:
 
-```bash
+```bash id="7w3y9v"
 npm install
 ```
 
@@ -139,8 +183,8 @@ npm install
 
 Create an `.env` file inside `apps/api/`.
 
-```env
-JWT_SECRET=your_strong_random_secret
+```env id="6a4j3x"
+JWT_SECRET="your_strong_random_secret"
 DATABASE_URL="mysql://USER:PASSWORD@localhost:3306/devtrack_db"
 ```
 
@@ -153,7 +197,7 @@ Replace `USER` and `PASSWORD` with your MySQL credentials.
 - Use strong, randomly generated secrets.
 - Keep database credentials outside source code.
 
-### Database Configuration Note
+## Database Configuration Note
 
 Prisma CLI uses `DATABASE_URL` through `prisma7.config.ts`.
 
@@ -165,37 +209,37 @@ These runtime settings should be moved to environment-based configuration before
 
 Create the database in MySQL:
 
-```sql
+```sql id="h5e2xd"
 CREATE DATABASE devtrack_db;
 ```
 
 From the API directory:
 
-```bash
+```bash id="e7j6k2"
 cd apps/api
 ```
 
 Apply migrations during local development:
 
-```bash
+```bash id="3z4r6n"
 npx prisma migrate dev --config prisma7.config.ts
 ```
 
 Generate Prisma Client:
 
-```bash
+```bash id="7b2n5p"
 npx prisma generate --config prisma7.config.ts
 ```
 
 Format the Prisma schema:
 
-```bash
+```bash id="f9v3w1"
 npx prisma format --config prisma7.config.ts
 ```
 
 Return to the repository root:
 
-```bash
+```bash id="j2c8m4"
 cd ../..
 ```
 
@@ -203,19 +247,19 @@ cd ../..
 
 From the repository root:
 
-```bash
+```bash id="v5n1q8"
 npm run dev:api
 ```
 
 Or from `apps/api/`:
 
-```bash
+```bash id="x4k7s2"
 npm run start:dev
 ```
 
-Backend URL:
+**Backend URL:**
 
-```text
+```text id="p8r3t6"
 http://localhost:3000
 ```
 
@@ -223,23 +267,21 @@ http://localhost:3000
 
 From the repository root:
 
-```bash
+```bash id="u3m9w5"
 npm run build:api
 ```
 
 Or from `apps/api/`:
 
-```bash
+```bash id="c6j2n4"
 npm run build
 ```
 
 ## API Overview
 
-Base URL:
+**Base URL:** `http://localhost:3000`
 
-```text
-http://localhost:3000
-```
+All protected endpoints require authentication.
 
 ### Authentication
 
@@ -259,11 +301,9 @@ The frontend sends requests with credentials enabled.
 | Method | Endpoint | Description |
 |---|---|---|
 | POST | `/goals` | Create a goal |
-| GET | `/goals` | Get user's goals |
-| GET | `/goals/count` | Count goals |
+| GET | `/goals` | Get goals with search, filtering, and pagination |
 | GET | `/goals/:id` | Get a goal by ID |
-| PUT | `/goals/:id` | Update a goal |
-| PATCH | `/goals/:id` | Partially update a goal |
+| PATCH | `/goals/:id` | Update a goal |
 | DELETE | `/goals/:id` | Delete a goal |
 
 All Goals endpoints require authentication.
@@ -286,7 +326,7 @@ GET /goals?search=NestJS&completed=false&page=1&limit=10
 | Method | Endpoint | Description |
 |---|---|---|
 | POST | `/tasks` | Create a task |
-| GET | `/tasks` | Get user's tasks |
+| GET | `/tasks` | Get tasks with search, filtering, and pagination |
 | GET | `/tasks/:id` | Get a task by ID |
 | PATCH | `/tasks/:id` | Update a task |
 | DELETE | `/tasks/:id` | Delete a task |
@@ -305,12 +345,24 @@ All Tasks endpoints require authentication.
 
 All Projects endpoints require authentication.
 
-**Project Status Options:**
+### Project Milestones
 
-- `PLANNED`
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/projects/:projectId/milestones` | Create a milestone |
+| GET | `/projects/:projectId/milestones` | Get project milestones |
+| PATCH | `/projects/:projectId/milestones/:id` | Update a milestone |
+| DELETE | `/projects/:projectId/milestones/:id` | Delete a milestone |
+
+All milestone endpoints require authentication and are scoped to the corresponding project.
+
+**Milestone Status Values:**
+
+- `PENDING`
 - `IN_PROGRESS`
 - `COMPLETED`
-- `ON_HOLD`
+
+Project progress is automatically recalculated whenever milestones are created, updated, or deleted.
 
 ### Dashboard
 
@@ -333,7 +385,7 @@ The endpoint requires authentication.
 
 Successful API responses use a consistent structure:
 
-```json
+```json id="b8n5v2"
 {
   "success": true,
   "data": {}
@@ -354,7 +406,7 @@ Authentication uses JWT with Passport.
 
 The access token is stored in an HTTP-only cookie named `access_token`.
 
-Cookie configuration:
+**Cookie configuration:**
 
 - `httpOnly: true`
 - `sameSite: lax`
@@ -369,35 +421,38 @@ User-specific resources are scoped to the authenticated user to enforce ownershi
 
 Run unit tests from the repository root:
 
-```bash
+```bash id="d7m2q9"
 npm test --workspace=apps/api
 ```
 
 Run tests in watch mode:
 
-```bash
+```bash id="f3k8w1"
 npm run test:watch --workspace=apps/api
 ```
 
 Run test coverage:
 
-```bash
+```bash id="r6v4n2"
 npm run test:cov --workspace=apps/api
 ```
 
 Run end-to-end tests:
 
-```bash
+```bash id="k9p2x5"
 npm run test:e2e --workspace=apps/api
 ```
 
 ### Current Test Status
 
-At the completion of Day 28:
+**At the completion of Day 30:**
 
-- 12 test files passed
-- 44 tests passed
-- Backend production build successful
+| Validation | Result |
+|---|---|
+| Backend unit tests | 62 tests passed |
+| Backend production build | Successful |
+| Milestone API testing | Successful |
+| Project progress calculation testing | Successful |
 
 ## Available Scripts
 
