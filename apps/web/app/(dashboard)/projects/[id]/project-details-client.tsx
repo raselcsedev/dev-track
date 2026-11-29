@@ -1,4 +1,3 @@
-
 "use client";
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
@@ -55,9 +54,7 @@ function toLocalDate(date: string | null) {
 }
 
 function toISOString(date: string) {
-  return date
-    ? new Date(`${date}T00:00:00`).toISOString()
-    : null;
+  return date ? new Date(`${date}T00:00:00`).toISOString() : null;
 }
 
 function getStatusStyle(status: MilestoneStatus) {
@@ -76,21 +73,25 @@ export default function ProjectDetailsClient({
 }: ProjectDetailsClientProps) {
   const [project, setProject] = useState<Project | null>(null);
   const [milestones, setMilestones] = useState<Milestone[]>([]);
-  const [formData, setFormData] =
-    useState<MilestoneFormData>(initialFormData);
+  const [formData, setFormData] = useState<MilestoneFormData>(initialFormData);
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
-  const [editingMilestoneId, setEditingMilestoneId] =
-    useState<number | null>(null);
+  const [editingMilestoneId, setEditingMilestoneId] = useState<number | null>(
+    null,
+  );
 
-  const [deletingMilestoneId, setDeletingMilestoneId] =
-    useState<number | null>(null);
+  const [deletingMilestoneId, setDeletingMilestoneId] = useState<number | null>(
+    null,
+  );
 
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [updatingMilestoneId, setUpdatingMilestoneId] = useState<number | null>(
+    null,
+  );
 
   const fetchProjectData = useCallback(async () => {
     try {
@@ -104,9 +105,7 @@ export default function ProjectDetailsClient({
       setProject(projectData);
       setMilestones(milestoneData);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to load project",
-      );
+      setError(err instanceof Error ? err.message : "Failed to load project");
     } finally {
       setLoading(false);
     }
@@ -184,9 +183,7 @@ export default function ProjectDetailsClient({
       resetForm();
       await fetchProjectData();
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Something went wrong",
-      );
+      setError(err instanceof Error ? err.message : "Something went wrong");
     } finally {
       setSaving(false);
     }
@@ -212,9 +209,7 @@ export default function ProjectDetailsClient({
       await fetchProjectData();
     } catch (err) {
       setError(
-        err instanceof Error
-          ? err.message
-          : "Failed to delete milestone",
+        err instanceof Error ? err.message : "Failed to delete milestone",
       );
     } finally {
       setDeleting(false);
@@ -225,17 +220,19 @@ export default function ProjectDetailsClient({
     milestone: Milestone,
     status: MilestoneStatus,
   ) {
+    setUpdatingMilestoneId(milestone.id);
     setError("");
     setSuccess("");
 
     try {
       await updateMilestone(projectId, milestone.id, { status });
+
       setSuccess("Milestone status updated");
       await fetchProjectData();
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to update status",
-      );
+      setError(err instanceof Error ? err.message : "Failed to update status");
+    } finally {
+      setUpdatingMilestoneId(null);
     }
   }
 
@@ -251,7 +248,19 @@ export default function ProjectDetailsClient({
     return (
       <div className="mx-auto max-w-5xl px-6 py-10">
         <p className="text-red-300">{error || "Project not found"}</p>
-
+        {Number.isInteger(projectId) && projectId > 0 && (
+          <button
+            type="button"
+            onClick={() => {
+              setLoading(true);
+              void fetchProjectData();
+            }}
+            disabled={loading}
+            className="mt-4 mr-3 rounded-lg bg-blue-600 px-4 py-2 text-sm text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {loading ? "Retrying..." : "Try Again"}
+          </button>
+        )}
         <Link
           href="/projects"
           className="mt-4 inline-block text-blue-400 hover:text-blue-300"
@@ -296,9 +305,7 @@ export default function ProjectDetailsClient({
 
         <div className="mb-2 flex justify-between text-sm">
           <span className="text-gray-400">Project Progress</span>
-          <span className="font-medium text-blue-400">
-            {project.progress}%
-          </span>
+          <span className="font-medium text-blue-400">{project.progress}%</span>
         </div>
 
         <div
@@ -316,12 +323,8 @@ export default function ProjectDetailsClient({
         </div>
 
         <div className="mt-4 flex flex-wrap gap-5 text-sm text-gray-400">
-          <span>
-            Start: {toLocalDate(project.startDate) || "Not set"}
-          </span>
-          <span>
-            End: {toLocalDate(project.endDate) || "Not set"}
-          </span>
+          <span>Start: {toLocalDate(project.startDate) || "Not set"}</span>
+          <span>End: {toLocalDate(project.endDate) || "Not set"}</span>
         </div>
       </section>
 
@@ -357,6 +360,17 @@ export default function ProjectDetailsClient({
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5">
+          <div className="mt-2 flex items-center justify-between">
+            {!formData.title.trim() ? (
+              <p className="text-xs text-gray-500">
+                A milestone title is required.
+              </p>
+            ) : (
+              <span />
+            )}
+
+            <p className="text-xs text-gray-500">{formData.title.length}/200</p>
+          </div>
           <div>
             <label
               htmlFor="milestone-title"
@@ -381,7 +395,9 @@ export default function ProjectDetailsClient({
               className="w-full rounded-lg border border-gray-700 bg-gray-950 px-4 py-3 text-white outline-none focus:border-blue-500"
             />
           </div>
-
+          <p className="mt-2 text-right text-xs text-gray-500">
+            {formData.description.length}/1000
+          </p>
           <div>
             <label
               htmlFor="milestone-description"
@@ -535,7 +551,8 @@ export default function ProjectDetailsClient({
                         event.target.value as MilestoneStatus,
                       )
                     }
-                    className="rounded-lg border border-gray-700 bg-gray-950 px-3 py-2 text-sm text-white outline-none focus:border-blue-500"
+                    disabled={updatingMilestoneId === milestone.id}
+                    className="rounded-lg border border-gray-700 bg-gray-950 px-3 py-2 text-sm text-white outline-none focus:border-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {milestoneStatusOptions.map((option) => (
                       <option key={option.value} value={option.value}>
@@ -577,10 +594,7 @@ export default function ProjectDetailsClient({
             aria-labelledby="delete-milestone-title"
             className="w-full max-w-md rounded-xl border border-gray-700 bg-gray-900 p-6"
           >
-            <h2
-              id="delete-milestone-title"
-              className="text-lg font-semibold"
-            >
+            <h2 id="delete-milestone-title" className="text-lg font-semibold">
               Delete Milestone?
             </h2>
 
