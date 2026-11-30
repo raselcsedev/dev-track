@@ -16,6 +16,7 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
 import { UpdateTaskDto } from './dto/update-task.dto.js';
 import { GetTasksQueryDto } from './dto/get-tasks-query.dto.js';
+import { UpdateTaskStatusDto } from './dto/update-task-status.dto.js';
 
 @Controller('tasks')
 @UseGuards(JwtAuthGuard)
@@ -28,6 +29,23 @@ export class TasksController {
     @Query() query: GetTasksQueryDto,
   ) {
     return this.tasksService.findAll(userId, query);
+  }
+  @Get('board')
+  getBoard(@CurrentUser('userId') userId: number) {
+    return this.tasksService.getBoard(userId);
+  }
+
+  @Patch(':id/status')
+  updateStatus(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser('userId') userId: number,
+    @Body() updateTaskStatusDto: UpdateTaskStatusDto,
+  ) {
+    return this.tasksService.updateStatus(
+      id,
+      userId,
+      updateTaskStatusDto.status,
+    );
   }
 
   @Get(':id')

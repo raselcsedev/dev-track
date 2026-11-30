@@ -227,6 +227,7 @@ describe('TasksService', () => {
       const updatedTask = {
         ...existingTask,
         ...updateTaskDto,
+        status: 'DONE' as const,
       };
 
       prismaMock.task.findFirst.mockResolvedValue(existingTask);
@@ -245,7 +246,11 @@ describe('TasksService', () => {
         where: {
           id: 1,
         },
-        data: updateTaskDto,
+        data: {
+          ...updateTaskDto,
+          status: 'DONE',
+          dueDate: undefined,
+        },
       });
 
       expect(result).toEqual(updatedTask);
@@ -302,6 +307,104 @@ describe('TasksService', () => {
       await expect(service.remove(999, 2)).rejects.toThrow('Task not found');
 
       expect(prismaMock.task.delete).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('getBoard', () => {
+    it('should return tasks grouped by status for a user', async () => {
+      const tasks = [
+        { id: 1, title: 'Task 1', status: 'TODO' },
+        { id: 2, title: 'Task 2', status: 'IN_PROGRESS' },
+        { id: 3, title: 'Task 3', status: 'DONE' },
+      ];
+
+      prismaMock.task.findMany.mockResolvedValue(tasks);
+
+      const result = await service.getBoard(2);
+
+      expect(prismaMock.task.findMany).toHaveBeenCalledWith({
+        where: { userId: 2 },
+        orderBy: { updatedAt: 'desc' },
+      });
+
+      expect(result).toEqual({
+        TODO: [tasks[0]],
+        IN_PROGRESS: [tasks[1]],
+        DONE: [tasks[2]],
+      });
+    });
+
+    it('should return empty arrays when user has no tasks', async () => {
+      prismaMock.task.findMany.mockResolvedValue([]);
+
+      const result = await service.getBoard(2);
+
+      expect(result).toEqual({
+        TODO: [],
+        IN_PROGRESS: [],
+        DONE: [],
+      });
+    });
+  });
+  describe('updateStatus', () => {
+    it('should update task status to IN_PROGRESS', async () => {
+      const existingTask = {
+        id: 1,
+        title: 'Learn NestJS',
+        userId: 2,
+      };
+
+      const updatedTask = {
+        ...existingTask,
+        status: 'IN_PROGRESS',
+        completed: false,
+      };
+
+      prismaMock.task.findFirst.mockResolvedValue(existingTask);
+      prismaMock.task.update.mockResolvedValue(updatedTask);
+
+      const result = await service.updateStatus(1, 2, 'IN_PROGRESS');
+
+      expect(prismaMock.task.findFirst).toHaveBeenCalledWith({
+        where: { id: 1, userId: 2 },
+      });
+
+      expect(prismaMock.task.update).toHaveBeenCalledWith({
+        where: { id: 1 },
+        data: {
+          status: 'IN_PROGRESS',
+          completed: false,
+        },
+      });
+
+      expect(result).toEqual(updatedTask);
+    });
+
+    it('should set completed true when status is DONE', async () => {
+      prismaMock.task.findFirst.mockResolvedValue({
+        id: 1,
+        userId: 2,
+      });
+
+      await service.updateStatus(1, 2, 'DONE');
+
+      expect(prismaMock.task.update).toHaveBeenCalledWith({
+        where: { id: 1 },
+        data: {
+          status: 'DONE',
+          completed: true,
+        },
+      });
+    });
+
+    it('should throw NotFoundException when task does not exist', async () => {
+      prismaMock.task.findFirst.mockResolvedValue(null);
+
+      await expect(service.updateStatus(999, 2, 'DONE')).rejects.toThrow(
+        'Task not found',
+      );
+
+      expect(prismaMock.task.update).not.toHaveBeenCalled();
     });
   });
 });

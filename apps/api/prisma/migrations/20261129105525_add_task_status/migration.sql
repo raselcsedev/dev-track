@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE `task` ADD COLUMN `status` ENUM('TODO', 'IN_PROGRESS', 'DONE') NOT NULL DEFAULT 'TODO';

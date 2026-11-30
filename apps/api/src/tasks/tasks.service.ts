@@ -3,6 +3,7 @@ import { CreateTaskDto } from './dto/create-task.dto.js';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { UpdateTaskDto } from './dto/update-task.dto.js';
 import { GetTasksQueryDto } from './dto/get-tasks-query.dto.js';
+import { TaskStatus } from '../generated/prisma/client.js';
 
 @Injectable()
 export class TasksService {
@@ -57,6 +58,48 @@ export class TasksService {
       },
     };
   }
+  async getBoard(userId: number) {
+    const tasks = await this.prisma.task.findMany({
+      where: {
+        userId,
+      },
+      orderBy: {
+        updatedAt: 'desc',
+      },
+    });
+
+    return {
+      TODO: tasks.filter((task) => task.status === 'TODO'),
+      IN_PROGRESS: tasks.filter((task) => task.status === 'IN_PROGRESS'),
+      DONE: tasks.filter((task) => task.status === 'DONE'),
+    };
+  }
+  async updateStatus(
+  id: number,
+  userId: number,
+  status: TaskStatus,
+) {
+  const existingTask = await this.prisma.task.findFirst({
+    where: {
+      id,
+      userId,
+    },
+  });
+
+  if (!existingTask) {
+    throw new NotFoundException('Task not found');
+  }
+
+  return this.prisma.task.update({
+    where: {
+      id,
+    },
+    data: {
+      status,
+      completed: status === 'DONE',
+    },
+  });
+}
 
   async findOne(id: number, userId: number) {
     const task = await this.prisma.task.findFirst({
@@ -85,12 +128,18 @@ export class TasksService {
       throw new NotFoundException('Task not found');
     }
 
+    const { completed, ...rest } = updateTaskDto;
+
     return this.prisma.task.update({
       where: {
         id,
       },
       data: {
-        ...updateTaskDto,
+        ...rest,
+        ...(completed !== undefined && {
+          completed,
+          status: completed ? 'DONE' : 'TODO',
+        }),
         dueDate:
           updateTaskDto.dueDate !== undefined
             ? updateTaskDto.dueDate

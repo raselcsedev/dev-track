@@ -11,6 +11,8 @@ describe('TasksController', () => {
     findOne: vi.fn(),
     update: vi.fn(),
     remove: vi.fn(),
+    getBoard: vi.fn(),
+    updateStatus: vi.fn(),
   };
 
   beforeEach(async () => {
@@ -60,6 +62,51 @@ describe('TasksController', () => {
 
       expect(mockTasksService.findAll).toHaveBeenCalledWith(userId, query);
 
+      expect(result).toEqual(mockResponse);
+    });
+  });
+  describe('getBoard', () => {
+    it('should return the task board for the current user', async () => {
+      const userId = 2;
+
+      const mockResponse = {
+        TODO: [],
+        IN_PROGRESS: [],
+        DONE: [],
+      };
+
+      mockTasksService.getBoard.mockResolvedValue(mockResponse);
+
+      const result = await controller.getBoard(userId);
+
+      expect(mockTasksService.getBoard).toHaveBeenCalledWith(userId);
+      expect(result).toEqual(mockResponse);
+    });
+  });
+  describe('updateStatus', () => {
+    it('should update task status for the current user', async () => {
+      const id = 1;
+      const userId = 2;
+      const dto = {
+        status: 'IN_PROGRESS' as const,
+      };
+
+      const mockResponse = {
+        id,
+        userId,
+        status: 'IN_PROGRESS',
+        completed: false,
+      };
+
+      mockTasksService.updateStatus.mockResolvedValue(mockResponse);
+
+      const result = await controller.updateStatus(id, userId, dto);
+
+      expect(mockTasksService.updateStatus).toHaveBeenCalledWith(
+        id,
+        userId,
+        dto.status,
+      );
       expect(result).toEqual(mockResponse);
     });
   });

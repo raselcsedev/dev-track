@@ -39,6 +39,7 @@ model Task {
   title       String
   description String?
   completed   Boolean   @default(false)
+  status      TaskStatus @default(TODO)
   dueDate     DateTime?
 
   userId Int
@@ -53,6 +54,11 @@ enum ProjectStatus {
   IN_PROGRESS
   COMPLETED
   ON_HOLD
+}
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  DONE
 }
 
 enum MilestoneStatus {

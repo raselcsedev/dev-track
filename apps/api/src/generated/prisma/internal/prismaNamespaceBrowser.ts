@@ -104,6 +104,7 @@ export const TaskScalarFieldEnum = {
   title: 'title',
   description: 'description',
   completed: 'completed',
+  status: 'status',
   dueDate: 'dueDate',
   userId: 'userId',
   createdAt: 'createdAt',
