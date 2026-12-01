@@ -1,6 +1,5 @@
-
 import { apiRequest } from "./client";
-
+export type TaskStatus = "TODO" | "IN_PROGRESS" | "DONE";
 // Task response from backend
 export interface Task {
   id: number;
@@ -11,6 +10,13 @@ export interface Task {
   userId: number;
   createdAt: string;
   updatedAt: string;
+  status: TaskStatus;
+}
+
+export interface TaskBoardResponse {
+  TODO: Task[];
+  IN_PROGRESS: Task[];
+  DONE: Task[];
 }
 
 // Paginated task response
@@ -82,9 +88,7 @@ export async function getTask(id: number): Promise<Task> {
 }
 
 // Create task
-export async function createTask(
-  payload: CreateTaskPayload,
-): Promise<Task> {
+export async function createTask(payload: CreateTaskPayload): Promise<Task> {
   return apiRequest<Task>("/tasks", {
     method: "POST",
     body: JSON.stringify(payload),
@@ -106,5 +110,21 @@ export async function updateTask(
 export async function deleteTask(id: number): Promise<Task> {
   return apiRequest<Task>(`/tasks/${id}`, {
     method: "DELETE",
+  });
+}
+
+// Get Kanban board tasks
+export async function getTaskBoard(): Promise<TaskBoardResponse> {
+  return apiRequest<TaskBoardResponse>("/tasks/board");
+}
+
+// Update task status
+export async function updateTaskStatus(
+  id: number,
+  status: TaskStatus,
+): Promise<Task> {
+  return apiRequest<Task>(`/tasks/${id}/status`, {
+    method: "PATCH",
+    body: JSON.stringify({ status }),
   });
 }

@@ -36,6 +36,12 @@ export default function DashboardLayout({
               Tasks
             </Link>
             <Link
+              href="/tasks/board"
+              className="text-sm text-gray-300 transition hover:text-white"
+            >
+              Kanban Board
+            </Link>
+            <Link
               href="/projects"
               className="text-sm text-gray-300 transition hover:text-white"
             >
