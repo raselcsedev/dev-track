@@ -1,4 +1,3 @@
-
 import { Test, TestingModule } from '@nestjs/testing';
 import { ProjectsService } from './projects.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -8,6 +7,9 @@ describe('ProjectsService', () => {
   let service: ProjectsService;
 
   const mockPrismaService = {
+    goal: {
+      findFirst: vi.fn(),
+    },
     project: {
       create: vi.fn(),
       findMany: vi.fn(),
@@ -48,6 +50,7 @@ describe('ProjectsService', () => {
       ...dto,
       progress: 0,
       userId: 2,
+      goalId: null,
     };
 
     mockPrismaService.project.create.mockResolvedValue(result);
@@ -62,15 +65,14 @@ describe('ProjectsService', () => {
         progress: 0,
         startDate: null,
         endDate: null,
+        goalId: null,
         userId: 2,
       },
     });
   });
 
   it('should return all projects for a user', async () => {
-    const result = [
-      { id: 1, title: 'DevTrack Project', userId: 2 },
-    ];
+    const result = [{ id: 1, title: 'DevTrack Project', userId: 2 }];
 
     mockPrismaService.project.findMany.mockResolvedValue(result);
 
@@ -97,9 +99,7 @@ describe('ProjectsService', () => {
   it('should throw NotFoundException when project does not exist', async () => {
     mockPrismaService.project.findFirst.mockResolvedValue(null);
 
-    await expect(service.findOne(999, 2)).rejects.toThrow(
-      NotFoundException,
-    );
+    await expect(service.findOne(999, 2)).rejects.toThrow(NotFoundException);
   });
 
   it('should update a project without changing its progress', async () => {
@@ -164,9 +164,7 @@ describe('ProjectsService', () => {
   it('should throw NotFoundException when deleting a nonexistent project', async () => {
     mockPrismaService.project.findFirst.mockResolvedValue(null);
 
-    await expect(service.remove(999, 2)).rejects.toThrow(
-      NotFoundException,
-    );
+    await expect(service.remove(999, 2)).rejects.toThrow(NotFoundException);
 
     expect(mockPrismaService.project.delete).not.toHaveBeenCalled();
   });

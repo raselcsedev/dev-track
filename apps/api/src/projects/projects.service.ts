@@ -1,4 +1,10 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
+
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateProjectDto } from './dto/create-project.dto.js';
 import { UpdateProjectDto } from './dto/update-project.dto.js';
@@ -9,7 +15,22 @@ export class ProjectsService {
 
   // Create a new project
   async create(userId: number, createProjectDto: CreateProjectDto) {
-    const { title, description, status, startDate, endDate } = createProjectDto;
+    const { title, description, status, startDate, endDate, goalId } =
+      createProjectDto;
+
+    // Validate goal ownership
+    if (goalId !== undefined) {
+      const goal = await this.prisma.goal.findFirst({
+        where: {
+          id: goalId,
+          userId,
+        },
+      });
+
+      if (!goal) {
+        throw new BadRequestException('Invalid goal selected');
+      }
+    }
 
     return this.prisma.project.create({
       data: {
@@ -19,6 +40,7 @@ export class ProjectsService {
         progress: 0,
         startDate: startDate ? new Date(startDate) : null,
         endDate: endDate ? new Date(endDate) : null,
+        goalId: goalId ?? null,
         userId,
       },
     });
@@ -46,13 +68,31 @@ export class ProjectsService {
   }
 
   // Update a project
-  async update(id: number, userId: number, updateProjectDto: UpdateProjectDto) {
+  async update(
+    id: number,
+    userId: number,
+    updateProjectDto: UpdateProjectDto,
+  ) {
     const existingProject = await this.prisma.project.findFirst({
       where: { id, userId },
     });
 
     if (!existingProject) {
       throw new NotFoundException('Project not found');
+    }
+
+    // Validate goal ownership when goalId is provided
+    if (updateProjectDto.goalId !== undefined) {
+      const goal = await this.prisma.goal.findFirst({
+        where: {
+          id: updateProjectDto.goalId,
+          userId,
+        },
+      });
+
+      if (!goal) {
+        throw new BadRequestException('Invalid goal selected');
+      }
     }
 
     return this.prisma.project.update({

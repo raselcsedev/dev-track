@@ -823,6 +823,8 @@ export const TaskScalarFieldEnum = {
   status: 'status',
   dueDate: 'dueDate',
   userId: 'userId',
+  projectId: 'projectId',
+  milestoneId: 'milestoneId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -838,6 +840,7 @@ export const ProjectScalarFieldEnum = {
   progress: 'progress',
   startDate: 'startDate',
   endDate: 'endDate',
+  goalId: 'goalId',
   userId: 'userId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'

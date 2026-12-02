@@ -1,11 +1,18 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { TasksService } from './tasks.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { BadRequestException } from '@nestjs/common';
 
 describe('TasksService', () => {
   let service: TasksService;
 
   const prismaMock = {
+    project: {
+      findFirst: vi.fn(),
+    },
+    milestone: {
+      findFirst: vi.fn(),
+    },
     task: {
       create: vi.fn(),
       findMany: vi.fn(),
@@ -51,6 +58,8 @@ describe('TasksService', () => {
         ...createTaskDto,
         dueDate: new Date(createTaskDto.dueDate),
         completed: false,
+        projectId: null,
+        milestoneId: null,
         userId,
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -66,10 +75,71 @@ describe('TasksService', () => {
           description: createTaskDto.description,
           dueDate: new Date(createTaskDto.dueDate),
           userId,
+          projectId: null,
+          milestoneId: null,
         },
       });
 
       expect(result).toEqual(mockTask);
+    });
+
+    it('should reject a project belonging to another user', async () => {
+      prismaMock.project.findFirst.mockResolvedValue(null);
+
+      await expect(
+        service.create(2, {
+          title: 'Test task',
+          projectId: 10,
+        }),
+      ).rejects.toThrow(BadRequestException);
+
+      expect(prismaMock.task.create).not.toHaveBeenCalled();
+    });
+
+    it('should reject a milestone belonging to another user', async () => {
+      prismaMock.milestone.findFirst.mockResolvedValue(null);
+
+      await expect(
+        service.create(2, {
+          title: 'Test task',
+          milestoneId: 10,
+        }),
+      ).rejects.toThrow(BadRequestException);
+
+      expect(prismaMock.task.create).not.toHaveBeenCalled();
+    });
+
+    it('should automatically assign projectId from milestone', async () => {
+      const milestone = {
+        id: 10,
+        projectId: 5,
+      };
+
+      prismaMock.milestone.findFirst.mockResolvedValue(milestone);
+
+      prismaMock.task.create.mockResolvedValue({
+        id: 1,
+        title: 'Milestone task',
+        projectId: 5,
+        milestoneId: 10,
+        userId: 2,
+      });
+
+      await service.create(2, {
+        title: 'Milestone task',
+        milestoneId: 10,
+      });
+
+      expect(prismaMock.task.create).toHaveBeenCalledWith({
+        data: {
+          title: 'Milestone task',
+          description: null,
+          dueDate: null,
+          projectId: 5,
+          milestoneId: 10,
+          userId: 2,
+        },
+      });
     });
   });
 
@@ -88,6 +158,8 @@ describe('TasksService', () => {
           description: null,
           completed: false,
           dueDate: null,
+          projectId: null,
+          milestoneId: null,
           userId,
           createdAt: new Date(),
           updatedAt: new Date(),
@@ -120,6 +192,7 @@ describe('TasksService', () => {
         },
       });
     });
+
     it('should filter tasks by search term', async () => {
       const userId = 2;
       const query = {
@@ -180,6 +253,8 @@ describe('TasksService', () => {
         description: null,
         completed: false,
         dueDate: null,
+        projectId: null,
+        milestoneId: null,
         userId: 2,
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -219,6 +294,8 @@ describe('TasksService', () => {
         description: null,
         completed: false,
         dueDate: null,
+        projectId: null,
+        milestoneId: null,
         userId: 2,
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -250,6 +327,96 @@ describe('TasksService', () => {
           ...updateTaskDto,
           status: 'DONE',
           dueDate: undefined,
+          projectId: null,
+        },
+      });
+
+      expect(result).toEqual(updatedTask);
+    });
+
+    it('should reject a project belonging to another user', async () => {
+      const existingTask = {
+        id: 1,
+        title: 'Existing task',
+        completed: false,
+        projectId: null,
+        milestoneId: null,
+        userId: 2,
+      };
+
+      prismaMock.task.findFirst.mockResolvedValue(existingTask);
+      prismaMock.project.findFirst.mockResolvedValue(null);
+
+      await expect(
+        service.update(1, 2, {
+          projectId: 99,
+        }),
+      ).rejects.toThrow(BadRequestException);
+
+      expect(prismaMock.task.update).not.toHaveBeenCalled();
+    });
+
+    it('should reject a milestone that does not belong to the selected project', async () => {
+      const existingTask = {
+        id: 1,
+        title: 'Existing task',
+        completed: false,
+        projectId: 5,
+        milestoneId: 10,
+        userId: 2,
+      };
+
+      prismaMock.task.findFirst.mockResolvedValue(existingTask);
+
+      prismaMock.project.findFirst.mockResolvedValue({
+        id: 8,
+        userId: 2,
+      });
+
+      prismaMock.milestone.findFirst.mockResolvedValue({
+        id: 10,
+        projectId: 5,
+      });
+
+      await expect(
+        service.update(1, 2, {
+          projectId: 8,
+        }),
+      ).rejects.toThrow(BadRequestException);
+
+      expect(prismaMock.task.update).not.toHaveBeenCalled();
+    });
+
+    it('should unlink milestone while keeping the project', async () => {
+      const existingTask = {
+        id: 1,
+        title: 'Existing task',
+        completed: false,
+        projectId: 5,
+        milestoneId: 10,
+        userId: 2,
+      };
+
+      const updatedTask = {
+        ...existingTask,
+        milestoneId: null,
+      };
+
+      prismaMock.task.findFirst.mockResolvedValue(existingTask);
+      prismaMock.task.update.mockResolvedValue(updatedTask);
+
+      const result = await service.update(1, 2, {
+        milestoneId: null,
+      });
+
+      expect(prismaMock.task.update).toHaveBeenCalledWith({
+        where: {
+          id: 1,
+        },
+        data: {
+          projectId: 5,
+          milestoneId: null,
+          dueDate: undefined,
         },
       });
 
@@ -275,6 +442,8 @@ describe('TasksService', () => {
         description: null,
         completed: false,
         dueDate: null,
+        projectId: null,
+        milestoneId: null,
         userId: 2,
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -313,9 +482,27 @@ describe('TasksService', () => {
   describe('getBoard', () => {
     it('should return tasks grouped by status for a user', async () => {
       const tasks = [
-        { id: 1, title: 'Task 1', status: 'TODO' },
-        { id: 2, title: 'Task 2', status: 'IN_PROGRESS' },
-        { id: 3, title: 'Task 3', status: 'DONE' },
+        {
+          id: 1,
+          title: 'Task 1',
+          status: 'TODO',
+          projectId: null,
+          milestoneId: null,
+        },
+        {
+          id: 2,
+          title: 'Task 2',
+          status: 'IN_PROGRESS',
+          projectId: null,
+          milestoneId: null,
+        },
+        {
+          id: 3,
+          title: 'Task 3',
+          status: 'DONE',
+          projectId: null,
+          milestoneId: null,
+        },
       ];
 
       prismaMock.task.findMany.mockResolvedValue(tasks);
@@ -346,6 +533,7 @@ describe('TasksService', () => {
       });
     });
   });
+
   describe('updateStatus', () => {
     it('should update task status to IN_PROGRESS', async () => {
       const existingTask = {

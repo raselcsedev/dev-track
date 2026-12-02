@@ -13,8 +13,9 @@ model Goal {
   description String?
   completed   Boolean @default(false)
 
-  userId Int
-  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId   Int
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  projects Project[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -35,15 +36,21 @@ model User {
 }
 
 model Task {
-  id          Int       @id @default(autoincrement())
+  id          Int        @id @default(autoincrement())
   title       String
   description String?
-  completed   Boolean   @default(false)
+  completed   Boolean    @default(false)
   status      TaskStatus @default(TODO)
   dueDate     DateTime?
 
   userId Int
   user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  projectId Int?
+  project   Project? @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  milestoneId Int?
+  milestone   Milestone? @relation(fields: [milestoneId], references: [id], onDelete: SetNull)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -55,6 +62,7 @@ enum ProjectStatus {
   COMPLETED
   ON_HOLD
 }
+
 enum TaskStatus {
   TODO
   IN_PROGRESS
@@ -76,6 +84,10 @@ model Project {
   startDate   DateTime?
   endDate     DateTime?
   milestones  Milestone[]
+  tasks       Task[]
+
+  goalId Int?
+  goal   Goal? @relation(fields: [goalId], references: [id], onDelete: SetNull)
 
   userId Int
   user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -96,4 +108,5 @@ model Milestone {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  tasks     Task[]
 }

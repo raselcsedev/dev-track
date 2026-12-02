@@ -1,10 +1,12 @@
 
 import {
   IsDateString,
+  IsInt,
   IsNotEmpty,
   IsOptional,
   IsString,
   MaxLength,
+  Min,
 } from 'class-validator';
 
 export class CreateTaskDto {
@@ -21,4 +23,15 @@ export class CreateTaskDto {
   @IsOptional()
   @IsDateString()
   dueDate?: string;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  projectId?: number | null;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  milestoneId?: number | null;
+
 }
