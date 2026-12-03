@@ -43,6 +43,9 @@ export default function TasksPage() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [milestones, setMilestones] = useState<Milestone[]>([]);
   const [loadingMilestones, setLoadingMilestones] = useState(false);
+  const [taskMilestoneMap, setTaskMilestoneMap] = useState<
+    Record<number, string>
+  >({});
 
   const TASKS_PER_PAGE = 5;
 
@@ -54,14 +57,36 @@ export default function TasksPage() {
     milestoneId: null,
   });
 
+  const fetchTaskMilestones = useCallback(async (projectList: Project[]) => {
+    try {
+      const results = await Promise.all(
+        projectList.map(async (project) => {
+          const projectMilestones = await getMilestones(project.id);
+          return projectMilestones;
+        }),
+      );
+
+      const milestoneMap: Record<number, string> = {};
+
+      results.flat().forEach((milestone) => {
+        milestoneMap[milestone.id] = milestone.title;
+      });
+
+      setTaskMilestoneMap(milestoneMap);
+    } catch (err) {
+      console.error("Failed to load task milestones:", err);
+    }
+  }, []);
+
   const fetchProjects = useCallback(async () => {
     try {
       const data = await getProjects();
       setProjects(data);
+      await fetchTaskMilestones(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load projects");
     }
-  }, []);
+  }, [fetchTaskMilestones]);
 
   const fetchMilestones = useCallback(async (projectId: number) => {
     setLoadingMilestones(true);
@@ -536,64 +561,98 @@ export default function TasksPage() {
             </div>
           ) : (
             <div className="space-y-4">
-              {tasks.map((task) => (
-                <div
-                  key={task.id}
-                  className="rounded-xl border border-gray-800 bg-gray-900 p-6"
-                >
-                  <div className="flex items-center justify-between gap-4">
-                    <h3 className="text-lg font-semibold">{task.title}</h3>
+              {tasks.map((task) => {
+                const relatedProject = projects.find(
+                  (project) => project.id === task.projectId,
+                );
 
-                    <span
-                      className={`rounded-full px-3 py-1 text-xs font-medium ${
-                        task.completed
-                          ? "bg-green-500/10 text-green-400"
-                          : "bg-yellow-500/10 text-yellow-400"
-                      }`}
-                    >
-                      {task.completed ? "Completed" : "Pending"}
-                    </span>
+                const relatedMilestone =
+                  task.milestoneId !== null
+                    ? taskMilestoneMap[task.milestoneId]
+                    : undefined;
+
+                return (
+                  <div
+                    key={task.id}
+                    className="rounded-xl border border-gray-800 bg-gray-900 p-6"
+                  >
+                    <div className="flex items-center justify-between gap-4">
+                      <h3 className="text-lg font-semibold">{task.title}</h3>
+
+                      <span
+                        className={`rounded-full px-3 py-1 text-xs font-medium ${
+                          task.completed
+                            ? "bg-green-500/10 text-green-400"
+                            : "bg-yellow-500/10 text-yellow-400"
+                        }`}
+                      >
+                        {task.completed ? "Completed" : "Pending"}
+                      </span>
+                    </div>
+
+                    <p className="mt-2 text-sm text-gray-400">
+                      {task.description || "No description provided"}
+                    </p>
+
+                    <p className="mt-3 text-xs text-gray-500">
+                      Due: {formatDueDate(task.dueDate)}
+                    </p>
+                    {(relatedProject || relatedMilestone) && (
+                      <div className="mt-4 space-y-2 rounded-lg border border-gray-800 bg-gray-950/60 p-3">
+                        {relatedProject && (
+                          <div className="flex items-center gap-2 text-sm">
+                            <span>📁</span>
+                            <span className="text-gray-400">Project:</span>
+                            <span className="font-medium text-blue-300">
+                              {relatedProject.title}
+                            </span>
+                          </div>
+                        )}
+
+                        {relatedMilestone && (
+                          <div className="flex items-center gap-2 text-sm">
+                            <span>🚩</span>
+                            <span className="text-gray-400">Milestone:</span>
+                            <span className="font-medium text-purple-300">
+                              {relatedMilestone}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    <div className="mt-4 flex flex-wrap gap-3">
+                      <button
+                        type="button"
+                        onClick={() => toggleTask(task)}
+                        className="rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700"
+                      >
+                        {task.completed ? "Mark Incomplete" : "Mark Complete"}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => handleEdit(task)}
+                        className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+                      >
+                        Edit
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(task.id)}
+                        className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700"
+                      >
+                        Delete
+                      </button>
+                    </div>
+
+                    <p className="mt-4 text-xs text-gray-500">
+                      Task ID: {task.id}
+                    </p>
                   </div>
-
-                  <p className="mt-2 text-sm text-gray-400">
-                    {task.description || "No description provided"}
-                  </p>
-
-                  <p className="mt-3 text-xs text-gray-500">
-                    Due: {formatDueDate(task.dueDate)}
-                  </p>
-
-                  <div className="mt-4 flex flex-wrap gap-3">
-                    <button
-                      type="button"
-                      onClick={() => toggleTask(task)}
-                      className="rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700"
-                    >
-                      {task.completed ? "Mark Incomplete" : "Mark Complete"}
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => handleEdit(task)}
-                      className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
-                    >
-                      Edit
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(task.id)}
-                      className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700"
-                    >
-                      Delete
-                    </button>
-                  </div>
-
-                  <p className="mt-4 text-xs text-gray-500">
-                    Task ID: {task.id}
-                  </p>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
 
