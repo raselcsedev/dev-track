@@ -11,6 +11,8 @@ export interface Task {
   createdAt: string;
   updatedAt: string;
   status: TaskStatus;
+  projectId: number | null;
+  milestoneId: number | null;
 }
 
 export interface TaskBoardResponse {
@@ -43,6 +45,8 @@ export interface CreateTaskPayload {
   title: string;
   description?: string;
   dueDate?: string;
+  projectId?: number | null;
+  milestoneId?: number | null;
 }
 
 // Update task request payload
@@ -51,6 +55,9 @@ export interface UpdateTaskPayload {
   description?: string;
   dueDate?: string | null;
   completed?: boolean;
+  projectId?: number | null;
+  milestoneId?: number | null;
+
 }
 
 // Get tasks with search, filter and pagination

@@ -1,7 +1,8 @@
+import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { ProjectsService } from './projects.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { NotFoundException } from '@nestjs/common';
+
 
 describe('ProjectsService', () => {
   let service: ProjectsService;
@@ -128,6 +129,37 @@ describe('ProjectsService', () => {
       where: { id: 1 },
       data: {
         ...dto,
+        startDate: undefined,
+        endDate: undefined,
+      },
+    });
+  });
+
+  it('should unlink a goal when goalId is null', async () => {
+    const existingProject = {
+      id: 1,
+      title: 'Personal Finance Tracker',
+      goalId: 7,
+      progress: 0,
+      userId: 2,
+    };
+
+    const result = {
+      ...existingProject,
+      goalId: null,
+    };
+
+    mockPrismaService.project.findFirst.mockResolvedValue(existingProject);
+    mockPrismaService.project.update.mockResolvedValue(result);
+
+    expect(await service.update(1, 2, { goalId: null })).toEqual(result);
+
+    expect(mockPrismaService.goal.findFirst).not.toHaveBeenCalled();
+
+    expect(mockPrismaService.project.update).toHaveBeenCalledWith({
+      where: { id: 1 },
+      data: {
+        goalId: null,
         startDate: undefined,
         endDate: undefined,
       },

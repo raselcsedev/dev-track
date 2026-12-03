@@ -1,4 +1,3 @@
-
 import {
   Injectable,
   NotFoundException,
@@ -68,11 +67,7 @@ export class ProjectsService {
   }
 
   // Update a project
-  async update(
-    id: number,
-    userId: number,
-    updateProjectDto: UpdateProjectDto,
-  ) {
+  async update(id: number, userId: number, updateProjectDto: UpdateProjectDto) {
     const existingProject = await this.prisma.project.findFirst({
       where: { id, userId },
     });
@@ -82,7 +77,11 @@ export class ProjectsService {
     }
 
     // Validate goal ownership when goalId is provided
-    if (updateProjectDto.goalId !== undefined) {
+    // Validate goal ownership when a non-null goalId is provided
+    if (
+      updateProjectDto.goalId !== undefined &&
+      updateProjectDto.goalId !== null
+    ) {
       const goal = await this.prisma.goal.findFirst({
         where: {
           id: updateProjectDto.goalId,
@@ -94,6 +93,7 @@ export class ProjectsService {
         throw new BadRequestException('Invalid goal selected');
       }
     }
+
 
     return this.prisma.project.update({
       where: { id },

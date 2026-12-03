@@ -10,12 +10,14 @@ import {
   updateProject,
 } from "@/lib/api/projects";
 import Link from "next/link";
+import { getGoals, Goal } from "@/lib/api/goals";
 interface ProjectFormData {
   title: string;
   description: string;
   status: ProjectStatus;
   startDate: string;
   endDate: string;
+  goalId: string;
 }
 
 const initialFormData: ProjectFormData = {
@@ -24,6 +26,7 @@ const initialFormData: ProjectFormData = {
   status: "PLANNED",
   startDate: "",
   endDate: "",
+  goalId: "",
 };
 
 const statusOptions: { value: ProjectStatus; label: string }[] = [
@@ -69,6 +72,7 @@ export default function ProjectsPage() {
 
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [goals, setGoals] = useState<Goal[]>([]);
 
   const fetchProjects = useCallback(async () => {
     try {
@@ -81,10 +85,22 @@ export default function ProjectsPage() {
       setLoading(false);
     }
   }, []);
+  const fetchGoals = useCallback(async () => {
+    try {
+      const response = await getGoals({ page: 1, limit: 100 });
+      setGoals(response.data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load goals");
+    }
+  }, []);
 
   useEffect(() => {
     void fetchProjects();
   }, [fetchProjects]);
+
+  useEffect(() => {
+    void fetchGoals();
+  }, [fetchGoals]);
 
   function resetForm() {
     setFormData(initialFormData);
@@ -107,6 +123,7 @@ export default function ProjectsPage() {
       status: project.status,
       startDate: toLocalDate(project.startDate),
       endDate: toLocalDate(project.endDate),
+      goalId: project.goalId ? String(project.goalId) : "",
     });
 
     setError("");
@@ -145,10 +162,12 @@ export default function ProjectsPage() {
         status: formData.status,
         startDate: toISOString(formData.startDate),
         endDate: toISOString(formData.endDate),
+        goalId: formData.goalId ? Number(formData.goalId) : null,
       };
 
       if (editingProjectId !== null) {
         await updateProject(editingProjectId, payload);
+
         setSuccess("Project updated successfully");
       } else {
         await createProject({
@@ -157,6 +176,7 @@ export default function ProjectsPage() {
           status: payload.status,
           ...(payload.startDate ? { startDate: payload.startDate } : {}),
           ...(payload.endDate ? { endDate: payload.endDate } : {}),
+          ...(payload.goalId !== null ? { goalId: payload.goalId } : {}),
         });
 
         setSuccess("Project created successfully");
@@ -164,6 +184,7 @@ export default function ProjectsPage() {
 
       resetForm();
       await fetchProjects();
+      await fetchGoals();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong");
     } finally {
@@ -272,6 +293,30 @@ export default function ProjectsPage() {
             />
           </div>
 
+          <div>
+            <label
+              htmlFor="goalId"
+              className="mb-2 block text-sm text-gray-300"
+            >
+              Related Goal (Optional)
+            </label>
+
+            <select
+              id="goalId"
+              value={formData.goalId}
+              onChange={(e) => handleChange("goalId", e.target.value)}
+              className="w-full rounded-lg border border-gray-700 bg-gray-950 px-4 py-3 text-white outline-none focus:border-blue-500"
+            >
+              <option value="">No Goal (Personal Project)</option>
+
+              {goals.map((goal) => (
+                <option key={goal.id} value={goal.id}>
+                  {goal.title}
+                </option>
+              ))}
+            </select>
+          </div>
+
           <div className="grid gap-5 sm:grid-cols-2">
             <div>
               <label
@@ -370,7 +415,7 @@ export default function ProjectsPage() {
                 className="rounded-xl border border-gray-800 bg-gray-900 p-5"
               >
                 <div className="mb-3 flex items-start justify-between gap-3">
-                  <h3 className="text-lg font-semibold break-words">
+                  <h3 className="text-lg font-semibold wrap-break-word">
                     {project.title}
                   </h3>
 
@@ -384,6 +429,17 @@ export default function ProjectsPage() {
                     {project.description}
                   </p>
                 )}
+                {project.goalId !== null && (
+                  <div className="mb-4 flex items-center gap-2 text-sm">
+                    <span className="text-blue-400">🎯</span>
+                    <span className="text-gray-400">Related Goal:</span>
+                    <span className="font-medium text-blue-400">
+                      {goals.find((goal) => goal.id === project.goalId)
+                        ?.title ?? "Goal not found"}
+                    </span>
+                  </div>
+                )}
+
 
                 <div className="mb-2 flex justify-between text-sm">
                   <span className="text-gray-400">Progress</span>

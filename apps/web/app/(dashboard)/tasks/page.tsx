@@ -11,6 +11,12 @@ import {
   CreateTaskPayload,
   GetTasksParams,
 } from "@/lib/api/tasks";
+import {
+  getProjects,
+  getMilestones,
+  Project,
+  Milestone,
+} from "@/lib/api/projects";
 import DateTimePicker from "@/components/ui/date-time-picker";
 
 export default function TasksPage() {
@@ -34,13 +40,75 @@ export default function TasksPage() {
   const [totalPages, setTotalPages] = useState(0);
   const [totalTasks, setTotalTasks] = useState(0);
 
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [milestones, setMilestones] = useState<Milestone[]>([]);
+  const [loadingMilestones, setLoadingMilestones] = useState(false);
+
   const TASKS_PER_PAGE = 5;
 
   const [formData, setFormData] = useState<CreateTaskPayload>({
     title: "",
     description: "",
     dueDate: "",
+    projectId: null,
+    milestoneId: null,
   });
+
+  const fetchProjects = useCallback(async () => {
+    try {
+      const data = await getProjects();
+      setProjects(data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load projects");
+    }
+  }, []);
+
+  const fetchMilestones = useCallback(async (projectId: number) => {
+    setLoadingMilestones(true);
+    setMilestones([]);
+
+    try {
+      const data = await getMilestones(projectId);
+      setMilestones(data);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to load milestones",
+      );
+    } finally {
+      setLoadingMilestones(false);
+    }
+  }, []);
+
+  function handleProjectChange(projectId: string) {
+    const selectedProjectId = projectId ? Number(projectId) : null;
+
+    setFormData((prev) => ({
+      ...prev,
+      projectId: selectedProjectId,
+      milestoneId: null,
+    }));
+
+    setMilestones([]);
+    setError("");
+
+    if (selectedProjectId !== null) {
+      void fetchMilestones(selectedProjectId);
+    }
+  }
+
+  function handleMilestoneChange(milestoneId: string) {
+    const selectedMilestoneId = milestoneId ? Number(milestoneId) : null;
+
+    const selectedMilestone = milestones.find(
+      (milestone) => milestone.id === selectedMilestoneId,
+    );
+
+    setFormData((prev) => ({
+      ...prev,
+      milestoneId: selectedMilestoneId,
+      ...(selectedMilestone ? { projectId: selectedMilestone.projectId } : {}),
+    }));
+  }
 
   const fetchTasks = useCallback(async () => {
     try {
@@ -76,6 +144,10 @@ export default function TasksPage() {
     fetchTasks();
   }, [fetchTasks]);
 
+  useEffect(() => {
+    void fetchProjects();
+  }, [fetchProjects]);
+
   function handleChange(
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) {
@@ -93,7 +165,10 @@ export default function TasksPage() {
       title: "",
       description: "",
       dueDate: "",
+      projectId: null,
+      milestoneId: null,
     });
+    setMilestones([]);
   }
 
   function toLocalDateTime(date: string | null) {
@@ -114,7 +189,15 @@ export default function TasksPage() {
       title: task.title,
       description: task.description ?? "",
       dueDate: toLocalDateTime(task.dueDate),
+      projectId: task.projectId,
+      milestoneId: task.milestoneId,
     });
+
+    setMilestones([]);
+
+    if (task.projectId !== null) {
+      void fetchMilestones(task.projectId);
+    }
 
     setError("");
     setSuccess("");
@@ -134,6 +217,8 @@ export default function TasksPage() {
         dueDate: formData.dueDate
           ? new Date(formData.dueDate).toISOString()
           : undefined,
+        projectId: formData.projectId ?? null,
+        milestoneId: formData.milestoneId ?? null,
       };
 
       if (editingTaskId !== null) {
@@ -274,6 +359,63 @@ export default function TasksPage() {
                 className="w-full rounded-lg border border-gray-700 bg-gray-950 px-4 py-3 outline-none focus:border-blue-500"
               />
             </div>
+
+            {/* Project Selection */}
+            <div>
+              <label
+                htmlFor="projectId"
+                className="mb-2 block text-sm font-medium"
+              >
+                Related Project (Optional)
+              </label>
+
+              <select
+                id="projectId"
+                value={formData.projectId ?? ""}
+                onChange={(e) => handleProjectChange(e.target.value)}
+                className="w-full rounded-lg border border-gray-700 bg-gray-950 px-4 py-3 outline-none focus:border-blue-500"
+              >
+                <option value="">Personal Task (No Project)</option>
+
+                {projects.map((project) => (
+                  <option key={project.id} value={project.id}>
+                    {project.title}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Milestone Selection */}
+            {formData.projectId !== null && (
+              <div>
+                <label
+                  htmlFor="milestoneId"
+                  className="mb-2 block text-sm font-medium"
+                >
+                  Related Milestone (Optional)
+                </label>
+
+                <select
+                  id="milestoneId"
+                  value={formData.milestoneId ?? ""}
+                  onChange={(e) => handleMilestoneChange(e.target.value)}
+                  disabled={loadingMilestones}
+                  className="w-full rounded-lg border border-gray-700 bg-gray-950 px-4 py-3 outline-none focus:border-blue-500 disabled:opacity-50"
+                >
+                  <option value="">
+                    {loadingMilestones
+                      ? "Loading milestones..."
+                      : "No Milestone"}
+                  </option>
+
+                  {milestones.map((milestone) => (
+                    <option key={milestone.id} value={milestone.id}>
+                      {milestone.title}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
 
             {/*  <div>
               <label

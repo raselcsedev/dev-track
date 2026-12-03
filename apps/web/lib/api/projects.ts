@@ -20,6 +20,7 @@ export interface Project {
   progress: number;
   startDate: string | null;
   endDate: string | null;
+  goalId: number | null;
   userId: number;
   createdAt: string;
   updatedAt: string;
@@ -31,6 +32,7 @@ export interface CreateProjectPayload {
   status?: ProjectStatus;
   startDate?: string;
   endDate?: string;
+  goalId?: number | null;
 }
 
 export interface UpdateProjectPayload {
@@ -39,6 +41,7 @@ export interface UpdateProjectPayload {
   status?: ProjectStatus;
   startDate?: string | null;
   endDate?: string | null;
+  goalId?: number | null;
 }
 
 export interface Milestone {
