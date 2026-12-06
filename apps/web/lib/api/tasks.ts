@@ -36,6 +36,7 @@ export interface TaskListResponse {
 export interface GetTasksParams {
   search?: string;
   completed?: boolean;
+  projectId?: number;
   page?: number;
   limit?: number;
 }
@@ -57,7 +58,6 @@ export interface UpdateTaskPayload {
   completed?: boolean;
   projectId?: number | null;
   milestoneId?: number | null;
-
 }
 
 // Get tasks with search, filter and pagination
@@ -72,6 +72,10 @@ export async function getTasks(
 
   if (params.completed !== undefined) {
     query.set("completed", String(params.completed));
+  }
+
+  if (params.projectId !== undefined) {
+    query.set("projectId", String(params.projectId));
   }
 
   if (params.page !== undefined) {

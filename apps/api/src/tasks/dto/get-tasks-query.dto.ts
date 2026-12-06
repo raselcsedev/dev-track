@@ -1,4 +1,3 @@
-
 import { Transform, Type } from 'class-transformer';
 import {
   IsBoolean,
@@ -27,6 +26,12 @@ export class GetTasksQueryDto {
   })
   @IsBoolean()
   completed?: boolean;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  projectId?: number;
 
   @IsOptional()
   @Type(() => Number)

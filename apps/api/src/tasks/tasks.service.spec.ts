@@ -220,6 +220,64 @@ describe('TasksService', () => {
       });
     });
 
+    it('should filter tasks by projectId', async () => {
+      const userId = 2;
+      const projectId = 5;
+
+      prismaMock.project.findFirst.mockResolvedValue({
+        id: projectId,
+        userId,
+      });
+
+      prismaMock.task.findMany.mockResolvedValue([]);
+      prismaMock.task.count.mockResolvedValue(0);
+
+      await service.findAll(userId, {
+        projectId,
+        page: 1,
+        limit: 10,
+      });
+
+      expect(prismaMock.project.findFirst).toHaveBeenCalledWith({
+        where: {
+          id: projectId,
+          userId,
+        },
+      });
+
+      expect(prismaMock.task.findMany).toHaveBeenCalledWith({
+        where: {
+          userId,
+          projectId,
+        },
+        orderBy: { createdAt: 'desc' },
+        skip: 0,
+        take: 10,
+      });
+
+      expect(prismaMock.task.count).toHaveBeenCalledWith({
+        where: {
+          userId,
+          projectId,
+        },
+      });
+    });
+
+    it('should reject filtering by another user project', async () => {
+      prismaMock.project.findFirst.mockResolvedValue(null);
+
+      await expect(
+        service.findAll(2, {
+          projectId: 99,
+          page: 1,
+          limit: 10,
+        }),
+      ).rejects.toThrow(BadRequestException);
+
+      expect(prismaMock.task.findMany).not.toHaveBeenCalled();
+      expect(prismaMock.task.count).not.toHaveBeenCalled();
+    });
+
     it('should filter tasks by completed status', async () => {
       const userId = 2;
       const query = {

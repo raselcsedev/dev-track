@@ -95,10 +95,25 @@ export class TasksService {
 
   // Get all tasks of a user
   async findAll(userId: number, query: GetTasksQueryDto) {
-    const { search, completed, page, limit } = query;
+    const { search, completed, projectId, page, limit } = query;
+
+    // Validate project ownership when filtering by project
+    if (projectId !== undefined) {
+      const project = await this.prisma.project.findFirst({
+        where: {
+          id: projectId,
+          userId,
+        },
+      });
+
+      if (!project) {
+        throw new BadRequestException('Invalid project selected');
+      }
+    }
 
     const where = {
       userId,
+      ...(projectId !== undefined && { projectId }),
       ...(completed !== undefined && { completed }),
       ...(search && {
         OR: [
