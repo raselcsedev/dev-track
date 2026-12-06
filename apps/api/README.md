@@ -42,6 +42,7 @@ Built with NestJS, TypeScript, Prisma ORM, and MySQL.
 - [x] Filter by completion status
 - [x] Pagination
 - [x] User-specific goal management
+- [x] Associate goals with projects through project relationships
 
 ### Daily Tasks
 
@@ -50,8 +51,27 @@ Built with NestJS, TypeScript, Prisma ORM, and MySQL.
 - [x] Task descriptions
 - [x] Due date management
 - [x] Search and filtering
+- [x] Filter tasks by completion status
+- [x] Filter tasks by project
 - [x] Pagination
 - [x] User-specific task management
+- [x] Associate tasks with projects
+- [x] Associate tasks with milestones
+- [x] Validate project and milestone relationships
+
+### Task Kanban Board
+
+- [x] Dedicated task board API
+- [x] Retrieve tasks grouped by status
+- [x] Update task status
+- [x] Support TODO, IN_PROGRESS, and DONE statuses
+- [x] Synchronize DONE status with task completion
+
+**Task Status Options:**
+
+- `TODO`
+- `IN_PROGRESS`
+- `DONE`
 
 ### Project Tracking
 
@@ -60,6 +80,10 @@ Built with NestJS, TypeScript, Prisma ORM, and MySQL.
 - [x] Progress tracking (0–100%)
 - [x] Start and end dates
 - [x] User-specific project management
+- [x] Associate projects with learning goals
+- [x] Retrieve project-specific tasks
+- [x] Filter tasks by project ID
+- [x] Validate project ownership
 
 **Project Status Options:**
 
@@ -77,6 +101,7 @@ Built with NestJS, TypeScript, Prisma ORM, and MySQL.
 - [x] Milestone status management
 - [x] Milestone due date management
 - [x] Project-specific milestone management
+- [x] Associate tasks with milestones
 - [x] Automatic project progress calculation
 
 **Milestone Status Options:**
@@ -94,6 +119,37 @@ Project progress is calculated using completed milestones:
 The result is rounded to the nearest integer. Projects without milestones have 0% progress.
 
 Project progress is recalculated when milestones are created, updated, or deleted.
+
+### Goal, Project & Task Relationships
+
+DevTrack supports relationships between learning goals, projects, milestones, and tasks.
+
+```text
+Goal
+ └── Projects
+      ├── Milestones
+      │    └── Tasks
+      └── Tasks
+```
+
+**Relationship rules:**
+
+- One Goal can have multiple Projects.
+- A Project can optionally belong to a Goal.
+- One Project can have multiple Milestones.
+- One Project can have multiple Tasks.
+- A Task can optionally belong to a Project.
+- A Task can optionally belong to a Milestone.
+- A Milestone belongs to a Project.
+- When a task is assigned to a milestone, its project relationship is automatically established if needed.
+- A task's milestone must belong to the same project as the task.
+- Users can only associate their own goals, projects, and milestones.
+
+**Deletion behavior:**
+
+- Deleting a Goal unlinks its Projects.
+- Deleting a Project also deletes its associated Tasks and Milestones.
+- Deleting a Milestone unlinks its associated Tasks.
 
 ### Dashboard
 
@@ -121,7 +177,7 @@ Project progress is recalculated when milestones are created, updated, or delete
 
 ## Project Structure
 
-```text id="m5q1vw"
+```text
 apps/api/
 ├── prisma/
 │   ├── migrations/
@@ -175,7 +231,7 @@ apps/api/
 
 From the repository root:
 
-```bash id="7w3y9v"
+```bash
 npm install
 ```
 
@@ -183,7 +239,7 @@ npm install
 
 Create an `.env` file inside `apps/api/`.
 
-```env id="6a4j3x"
+```env
 JWT_SECRET="your_strong_random_secret"
 DATABASE_URL="mysql://USER:PASSWORD@localhost:3306/devtrack_db"
 ```
@@ -209,37 +265,37 @@ These runtime settings should be moved to environment-based configuration before
 
 Create the database in MySQL:
 
-```sql id="h5e2xd"
+```sql
 CREATE DATABASE devtrack_db;
 ```
 
 From the API directory:
 
-```bash id="e7j6k2"
+```bash
 cd apps/api
 ```
 
 Apply migrations during local development:
 
-```bash id="3z4r6n"
+```bash
 npx prisma migrate dev --config prisma7.config.ts
 ```
 
 Generate Prisma Client:
 
-```bash id="7b2n5p"
+```bash
 npx prisma generate --config prisma7.config.ts
 ```
 
 Format the Prisma schema:
 
-```bash id="f9v3w1"
+```bash
 npx prisma format --config prisma7.config.ts
 ```
 
 Return to the repository root:
 
-```bash id="j2c8m4"
+```bash
 cd ../..
 ```
 
@@ -247,19 +303,19 @@ cd ../..
 
 From the repository root:
 
-```bash id="v5n1q8"
+```bash
 npm run dev:api
 ```
 
 Or from `apps/api/`:
 
-```bash id="x4k7s2"
+```bash
 npm run start:dev
 ```
 
 **Backend URL:**
 
-```text id="p8r3t6"
+```text
 http://localhost:3000
 ```
 
@@ -267,13 +323,13 @@ http://localhost:3000
 
 From the repository root:
 
-```bash id="u3m9w5"
+```bash
 npm run build:api
 ```
 
 Or from `apps/api/`:
 
-```bash id="c6j2n4"
+```bash
 npm run build
 ```
 
@@ -330,8 +386,25 @@ GET /goals?search=NestJS&completed=false&page=1&limit=10
 | GET | `/tasks/:id` | Get a task by ID |
 | PATCH | `/tasks/:id` | Update a task |
 | DELETE | `/tasks/:id` | Delete a task |
+| GET | `/tasks/board` | Get tasks for the Kanban board |
+| PATCH | `/tasks/:id/status` | Update task status |
 
 All Tasks endpoints require authentication.
+
+**Query Parameters:**
+
+```http
+GET /tasks?search=NestJS&completed=false&page=1&limit=10
+GET /tasks?projectId=1
+```
+
+| Parameter | Description |
+|---|---|
+| `search` | Search tasks |
+| `completed` | Filter by completion status |
+| `projectId` | Filter tasks by project |
+| `page` | Page number |
+| `limit` | Number of records per page |
 
 ### Projects
 
@@ -376,8 +449,8 @@ The overview includes:
 - Total, completed, and pending tasks
 - Total and completed projects
 - Average project progress
-- Latest five tasks
-- Latest five projects
+- Recent tasks
+- Recent projects
 
 The endpoint requires authentication.
 
@@ -385,7 +458,7 @@ The endpoint requires authentication.
 
 Successful API responses use a consistent structure:
 
-```json id="b8n5v2"
+```json
 {
   "success": true,
   "data": {}
@@ -421,38 +494,39 @@ User-specific resources are scoped to the authenticated user to enforce ownershi
 
 Run unit tests from the repository root:
 
-```bash id="d7m2q9"
+```bash
 npm test --workspace=apps/api
 ```
 
 Run tests in watch mode:
 
-```bash id="f3k8w1"
+```bash
 npm run test:watch --workspace=apps/api
 ```
 
 Run test coverage:
 
-```bash id="r6v4n2"
+```bash
 npm run test:cov --workspace=apps/api
 ```
 
 Run end-to-end tests:
 
-```bash id="k9p2x5"
+```bash
 npm run test:e2e --workspace=apps/api
 ```
 
 ### Current Test Status
 
-**At the completion of Day 30:**
+**At the completion of Day 38:**
 
 | Validation | Result |
 |---|---|
-| Backend unit tests | 62 tests passed |
+| Backend unit tests | 78 tests passed |
 | Backend production build | Successful |
-| Milestone API testing | Successful |
-| Project progress calculation testing | Successful |
+| Project and milestone relationship tests | Successful |
+| Project-wise task filtering tests | Successful |
+| Task status and Kanban API testing | Successful |
 
 ## Available Scripts
 
@@ -473,6 +547,7 @@ npm run test:e2e --workspace=apps/api
 
 - [Main Project README](../../README.md)
 - [Frontend README](../web/README.md)
+- [NestJS Complete Guide — Bangla + English](../../docs/DevTrack_NestJS_Complete_Guide_Bangla_English.pdf)
 
 ## Resources
 
