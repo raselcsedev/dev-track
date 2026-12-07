@@ -7,10 +7,15 @@ import {
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateProjectDto } from './dto/create-project.dto.js';
 import { UpdateProjectDto } from './dto/update-project.dto.js';
+import { ActivitiesService } from '../activities/activities.service.js';
+import { ActivityAction } from '../generated/prisma/client.js';
 
 @Injectable()
 export class ProjectsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly activitiesService: ActivitiesService,
+  ) {}
 
   // Create a new project
   async create(userId: number, createProjectDto: CreateProjectDto) {
@@ -31,7 +36,7 @@ export class ProjectsService {
       }
     }
 
-    return this.prisma.project.create({
+    const project = await this.prisma.project.create({
       data: {
         title,
         description: description ?? null,
@@ -43,6 +48,16 @@ export class ProjectsService {
         userId,
       },
     });
+
+    // Automatically create project activity
+    await this.activitiesService.create(
+      userId,
+      project.id,
+      ActivityAction.PROJECT_CREATED,
+      `Project "${project.title}" was created`,
+    );
+
+    return project;
   }
 
   // Get all projects of a user
@@ -93,7 +108,6 @@ export class ProjectsService {
         throw new BadRequestException('Invalid goal selected');
       }
     }
-
 
     return this.prisma.project.update({
       where: { id },

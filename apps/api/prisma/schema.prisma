@@ -27,9 +27,10 @@ model User {
   email    String @unique
   password String
 
-  goals    Goal[]
-  tasks    Task[]
-  projects Project[]
+  goals      Goal[]
+  tasks      Task[]
+  projects   Project[]
+  activities Activity[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -85,6 +86,7 @@ model Project {
   endDate     DateTime?
   milestones  Milestone[]
   tasks       Task[]
+  activities  Activity[]
 
   goalId Int?
   goal   Goal? @relation(fields: [goalId], references: [id], onDelete: SetNull)
@@ -109,4 +111,31 @@ model Milestone {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   tasks     Task[]
+}
+
+enum ActivityAction {
+  PROJECT_CREATED
+  TASK_CREATED
+  TASK_UPDATED
+  TASK_COMPLETED
+  TASK_STATUS_CHANGED
+  MILESTONE_CREATED
+  MILESTONE_COMPLETED
+}
+
+model Activity {
+  id          Int            @id @default(autoincrement())
+  action      ActivityAction
+  description String
+
+  projectId Int
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@index([projectId, createdAt])
+  @@index([userId, createdAt])
 }

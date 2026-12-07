@@ -1,8 +1,11 @@
-import { NotFoundException } from '@nestjs/common';
+
+import { NotFoundException, BadRequestException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
+
 import { ProjectsService } from './projects.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-
+import { ActivitiesService } from '../activities/activities.service.js';
+import { ActivityAction } from '../generated/prisma/client.js';
 
 describe('ProjectsService', () => {
   let service: ProjectsService;
@@ -20,6 +23,10 @@ describe('ProjectsService', () => {
     },
   };
 
+  const mockActivitiesService = {
+    create: vi.fn(),
+  };
+
   beforeEach(async () => {
     vi.clearAllMocks();
 
@@ -29,6 +36,10 @@ describe('ProjectsService', () => {
         {
           provide: PrismaService,
           useValue: mockPrismaService,
+        },
+        {
+          provide: ActivitiesService,
+          useValue: mockActivitiesService,
         },
       ],
     }).compile();
@@ -55,6 +66,7 @@ describe('ProjectsService', () => {
     };
 
     mockPrismaService.project.create.mockResolvedValue(result);
+    mockActivitiesService.create.mockResolvedValue({ id: 1 });
 
     expect(await service.create(2, dto)).toEqual(result);
 
@@ -70,6 +82,27 @@ describe('ProjectsService', () => {
         userId: 2,
       },
     });
+
+    expect(mockActivitiesService.create).toHaveBeenCalledWith(
+      2,
+      1,
+      ActivityAction.PROJECT_CREATED,
+      'Project "DevTrack Project" was created',
+    );
+  });
+
+  it('should not create a project when selected goal is invalid', async () => {
+    mockPrismaService.goal.findFirst.mockResolvedValue(null);
+
+    await expect(
+      service.create(2, {
+        title: 'Invalid Project',
+        goalId: 999,
+      }),
+    ).rejects.toThrow(BadRequestException);
+
+    expect(mockPrismaService.project.create).not.toHaveBeenCalled();
+    expect(mockActivitiesService.create).not.toHaveBeenCalled();
   });
 
   it('should return all projects for a user', async () => {

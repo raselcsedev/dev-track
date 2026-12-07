@@ -2,6 +2,8 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { TasksService } from './tasks.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { BadRequestException } from '@nestjs/common';
+import { ActivitiesService } from '../activities/activities.service.js';
+import { ActivityAction } from '../generated/prisma/client.js';
 
 describe('TasksService', () => {
   let service: TasksService;
@@ -22,6 +24,9 @@ describe('TasksService', () => {
       count: vi.fn(),
     },
   };
+  const activitiesMock = {
+    create: vi.fn(),
+  };
 
   beforeEach(async () => {
     vi.clearAllMocks();
@@ -32,6 +37,10 @@ describe('TasksService', () => {
         {
           provide: PrismaService,
           useValue: prismaMock,
+        },
+        {
+          provide: ActivitiesService,
+          useValue: activitiesMock,
         },
       ],
     }).compile();
@@ -81,6 +90,7 @@ describe('TasksService', () => {
       });
 
       expect(result).toEqual(mockTask);
+      expect(activitiesMock.create).not.toHaveBeenCalled();
     });
 
     it('should reject a project belonging to another user', async () => {
@@ -140,6 +150,44 @@ describe('TasksService', () => {
           userId: 2,
         },
       });
+
+      expect(activitiesMock.create).toHaveBeenCalledWith(
+        2,
+        5,
+        ActivityAction.TASK_CREATED,
+        'Task "Milestone task" was created',
+      );
+    });
+
+    it('should create activity when task belongs to a project', async () => {
+      const userId = 2;
+
+      const mockTask = {
+        id: 1,
+        title: 'Learn NestJS',
+        projectId: 5,
+        milestoneId: null,
+        userId,
+      };
+
+      prismaMock.project.findFirst.mockResolvedValue({
+        id: 5,
+        userId,
+      });
+
+      prismaMock.task.create.mockResolvedValue(mockTask);
+
+      await service.create(userId, {
+        title: 'Learn NestJS',
+        projectId: 5,
+      });
+
+      expect(activitiesMock.create).toHaveBeenCalledWith(
+        userId,
+        5,
+        ActivityAction.TASK_CREATED,
+        'Task "Learn NestJS" was created',
+      );
     });
   });
 
@@ -351,6 +399,7 @@ describe('TasksService', () => {
         title: 'Learn NestJS',
         description: null,
         completed: false,
+        status: 'TODO' as const,
         dueDate: null,
         projectId: null,
         milestoneId: null,
@@ -382,14 +431,61 @@ describe('TasksService', () => {
           id: 1,
         },
         data: {
-          ...updateTaskDto,
-          status: 'DONE',
-          dueDate: undefined,
+          title: 'Learn Advanced NestJS',
           projectId: null,
+          milestoneId: null,
+          completed: true,
+          status: 'DONE',
         },
       });
 
       expect(result).toEqual(updatedTask);
+      expect(activitiesMock.create).not.toHaveBeenCalled();
+    });
+
+    it('should create activity when updating a project task', async () => {
+      const existingTask = {
+        id: 1,
+        title: 'Learn NestJS',
+        description: null,
+        completed: false,
+        status: 'TODO' as const,
+        dueDate: null,
+        projectId: 5,
+        milestoneId: null,
+        userId: 2,
+      };
+
+      const updatedTask = {
+        ...existingTask,
+        title: 'Learn Advanced NestJS',
+      };
+
+      prismaMock.task.findFirst.mockResolvedValue(existingTask);
+      prismaMock.task.update.mockResolvedValue(updatedTask);
+
+      prismaMock.project.findFirst.mockResolvedValue({
+        id: 5,
+        userId: 2,
+      });
+
+      await service.update(1, 2, {
+        title: 'Learn Advanced NestJS',
+      });
+
+      expect(activitiesMock.create).toHaveBeenCalledWith(
+        2,
+        5,
+        ActivityAction.TASK_UPDATED,
+        'Task "Learn Advanced NestJS" was updated',
+      );
+
+      expect(activitiesMock.create).not.toHaveBeenCalledWith(
+        2,
+        5,
+        ActivityAction.TASK_COMPLETED,
+        expect.any(String),
+      );
     });
 
     it('should reject a project belonging to another user', async () => {
@@ -474,18 +570,26 @@ describe('TasksService', () => {
         data: {
           projectId: 5,
           milestoneId: null,
-          dueDate: undefined,
         },
       });
 
       expect(result).toEqual(updatedTask);
+
+      expect(activitiesMock.create).toHaveBeenCalledWith(
+        2,
+        5,
+        ActivityAction.TASK_UPDATED,
+        'Task "Existing task" was updated',
+      );
     });
 
     it('should throw NotFoundException when task does not exist', async () => {
       prismaMock.task.findFirst.mockResolvedValue(null);
 
       await expect(
-        service.update(999, 2, { title: 'Updated Task' }),
+        service.update(999, 2, {
+          title: 'Updated Task',
+        }),
       ).rejects.toThrow('Task not found');
 
       expect(prismaMock.task.update).not.toHaveBeenCalled();
@@ -625,14 +729,59 @@ describe('TasksService', () => {
 
       expect(result).toEqual(updatedTask);
     });
-
-    it('should set completed true when status is DONE', async () => {
-      prismaMock.task.findFirst.mockResolvedValue({
+    it('should update task status to IN_PROGRESS and create activity', async () => {
+      const existingTask = {
         id: 1,
+        title: 'Learn NestJS',
+        status: 'TODO' as const,
+        projectId: 10,
         userId: 2,
-      });
+      };
 
-      await service.updateStatus(1, 2, 'DONE');
+      const updatedTask = {
+        ...existingTask,
+        status: 'IN_PROGRESS' as const,
+        completed: false,
+      };
+
+      prismaMock.task.findFirst.mockResolvedValue(existingTask);
+      prismaMock.task.update.mockResolvedValue(updatedTask);
+
+      const result = await service.updateStatus(1, 2, 'IN_PROGRESS');
+
+      expect(result).toEqual(updatedTask);
+
+      expect(activitiesMock.create).toHaveBeenCalledWith(
+        2,
+        10,
+        ActivityAction.TASK_STATUS_CHANGED,
+        'Task "Learn NestJS" status changed from TODO to IN_PROGRESS',
+      );
+
+      expect(activitiesMock.create).toHaveBeenCalledTimes(1);
+    });
+
+    it('should set completed true and create completion activities when status is DONE', async () => {
+      const existingTask = {
+        id: 1,
+        title: 'Learn NestJS',
+        status: 'IN_PROGRESS' as const,
+        projectId: 10,
+        userId: 2,
+      };
+
+      const updatedTask = {
+        ...existingTask,
+        status: 'DONE' as const,
+        completed: true,
+      };
+
+      prismaMock.task.findFirst.mockResolvedValue(existingTask);
+      prismaMock.task.update.mockResolvedValue(updatedTask);
+
+      const result = await service.updateStatus(1, 2, 'DONE');
+
+      expect(result).toEqual(updatedTask);
 
       expect(prismaMock.task.update).toHaveBeenCalledWith({
         where: { id: 1 },
@@ -641,6 +790,46 @@ describe('TasksService', () => {
           completed: true,
         },
       });
+
+      expect(activitiesMock.create).toHaveBeenNthCalledWith(
+        1,
+        2,
+        10,
+        ActivityAction.TASK_STATUS_CHANGED,
+        'Task "Learn NestJS" status changed from IN_PROGRESS to DONE',
+      );
+
+      expect(activitiesMock.create).toHaveBeenNthCalledWith(
+        2,
+        2,
+        10,
+        ActivityAction.TASK_COMPLETED,
+        'Task "Learn NestJS" was completed',
+      );
+
+      expect(activitiesMock.create).toHaveBeenCalledTimes(2);
+    });
+
+    it('should not create activity when status remains unchanged', async () => {
+      const existingTask = {
+        id: 1,
+        title: 'Learn NestJS',
+        status: 'IN_PROGRESS' as const,
+        projectId: 10,
+        userId: 2,
+      };
+
+      const updatedTask = {
+        ...existingTask,
+        completed: false,
+      };
+
+      prismaMock.task.findFirst.mockResolvedValue(existingTask);
+      prismaMock.task.update.mockResolvedValue(updatedTask);
+
+      await service.updateStatus(1, 2, 'IN_PROGRESS');
+
+      expect(activitiesMock.create).not.toHaveBeenCalled();
     });
 
     it('should throw NotFoundException when task does not exist', async () => {

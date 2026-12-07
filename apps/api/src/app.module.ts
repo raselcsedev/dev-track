@@ -28,6 +28,7 @@ import { TasksModule } from './tasks/tasks.module.js';
 import { ProjectsModule } from './projects/projects.module.js';
 import { DashboardModule } from './dashboard/dashboard.module.js';
 import { MilestonesModule } from './milestones/milestones.module.js';
+import { ActivitiesModule } from './activities/activities.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -48,6 +49,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     ProjectsModule,
     DashboardModule,
     MilestonesModule,
+    ActivitiesModule,
   ],
   controllers: [AppController],
   providers: [AppService],

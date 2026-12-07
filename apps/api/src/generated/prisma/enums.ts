@@ -35,3 +35,16 @@ export const MilestoneStatus = {
 } as const
 
 export type MilestoneStatus = (typeof MilestoneStatus)[keyof typeof MilestoneStatus]
+
+
+export const ActivityAction = {
+  PROJECT_CREATED: 'PROJECT_CREATED',
+  TASK_CREATED: 'TASK_CREATED',
+  TASK_UPDATED: 'TASK_UPDATED',
+  TASK_COMPLETED: 'TASK_COMPLETED',
+  TASK_STATUS_CHANGED: 'TASK_STATUS_CHANGED',
+  MILESTONE_CREATED: 'MILESTONE_CREATED',
+  MILESTONE_COMPLETED: 'MILESTONE_COMPLETED'
+} as const
+
+export type ActivityAction = (typeof ActivityAction)[keyof typeof ActivityAction]

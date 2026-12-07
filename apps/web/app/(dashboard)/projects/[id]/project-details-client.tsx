@@ -1,15 +1,9 @@
-
 "use client";
-
+import { Activity, getProjectActivities } from "@/lib/api/activities";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 
-import {
-  getTasks,
-  updateTaskStatus,
-  Task,
-  TaskStatus,
-} from "@/lib/api/tasks";
+import { getTasks, updateTaskStatus, Task, TaskStatus } from "@/lib/api/tasks";
 
 import {
   createMilestone,
@@ -102,26 +96,29 @@ export default function ProjectDetailsClient({
   const [project, setProject] = useState<Project | null>(null);
   const [milestones, setMilestones] = useState<Milestone[]>([]);
   const [tasks, setTasks] = useState<Task[]>([]);
+  const [activities, setActivities] = useState<Activity[]>([]);
+  const [loadingActivities, setLoadingActivities] = useState(false);
 
-  const [formData, setFormData] =
-    useState<MilestoneFormData>(initialFormData);
+  const [formData, setFormData] = useState<MilestoneFormData>(initialFormData);
 
   const [loading, setLoading] = useState(true);
   const [loadingTasks, setLoadingTasks] = useState(false);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
-  const [editingMilestoneId, setEditingMilestoneId] =
-    useState<number | null>(null);
+  const [editingMilestoneId, setEditingMilestoneId] = useState<number | null>(
+    null,
+  );
 
-  const [deletingMilestoneId, setDeletingMilestoneId] =
-    useState<number | null>(null);
+  const [deletingMilestoneId, setDeletingMilestoneId] = useState<number | null>(
+    null,
+  );
 
-  const [updatingMilestoneId, setUpdatingMilestoneId] =
-    useState<number | null>(null);
+  const [updatingMilestoneId, setUpdatingMilestoneId] = useState<number | null>(
+    null,
+  );
 
-  const [updatingTaskId, setUpdatingTaskId] =
-    useState<number | null>(null);
+  const [updatingTaskId, setUpdatingTaskId] = useState<number | null>(null);
 
   const [selectedMilestoneId, setSelectedMilestoneId] = useState("ALL");
 
@@ -154,20 +151,26 @@ export default function ProjectDetailsClient({
     try {
       setError("");
 
-      const [projectData, milestoneData, taskResponse] = await Promise.all([
-        getProject(projectId),
-        getMilestones(projectId),
-        getTasks({ projectId, page: 1, limit: 100 }),
-      ]);
+      setLoadingActivities(true);
+
+      const [projectData, milestoneData, taskResponse, activityResponse] =
+        await Promise.all([
+          getProject(projectId),
+          getMilestones(projectId),
+          getTasks({ projectId, page: 1, limit: 100 }),
+          getProjectActivities(projectId, { page: 1, limit: 10 }),
+        ]);
 
       setProject(projectData);
       setMilestones(milestoneData);
       setTasks(taskResponse.data);
+      setActivities(activityResponse.data);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load project");
     } finally {
       setLoading(false);
       setLoadingTasks(false);
+      setLoadingActivities(false);
     }
   }, [projectId]);
 
@@ -301,10 +304,7 @@ export default function ProjectDetailsClient({
   }
 
   // Update task status
-  async function handleTaskStatusChange(
-    task: Task,
-    status: TaskStatus,
-  ) {
+  async function handleTaskStatusChange(task: Task, status: TaskStatus) {
     setUpdatingTaskId(task.id);
     setError("");
     setSuccess("");
@@ -313,10 +313,22 @@ export default function ProjectDetailsClient({
       const updatedTask = await updateTaskStatus(task.id, status);
 
       setTasks((prevTasks) =>
-        prevTasks.map((item) =>
-          item.id === task.id ? updatedTask : item,
-        ),
+        prevTasks.map((item) => (item.id === task.id ? updatedTask : item)),
       );
+
+      setLoadingActivities(true);
+
+      try {
+        const activityResponse = await getProjectActivities(projectId, {
+          page: 1,
+          limit: 10,
+        });
+
+        setActivities(activityResponse.data);
+        setSuccess("Task status updated successfully");
+      } finally {
+        setLoadingActivities(false);
+      }
 
       setSuccess("Task status updated successfully");
     } catch (err) {
@@ -400,9 +412,7 @@ export default function ProjectDetailsClient({
 
         <div className="mb-2 flex justify-between text-sm">
           <span className="text-gray-400">Project Progress</span>
-          <span className="font-medium text-blue-400">
-            {project.progress}%
-          </span>
+          <span className="font-medium text-blue-400">{project.progress}%</span>
         </div>
 
         <div
@@ -423,6 +433,101 @@ export default function ProjectDetailsClient({
           <span>Start: {toLocalDate(project.startDate) || "Not set"}</span>
           <span>End: {toLocalDate(project.endDate) || "Not set"}</span>
         </div>
+      </section>
+
+      {/* Recent Activity Timeline */}
+      <section className="mb-8 rounded-xl border border-gray-800 bg-gray-900 p-6">
+        <div className="mb-6 flex items-center justify-between">
+          <div>
+            <h2 className="text-xl font-semibold text-white">
+              Recent Activity
+            </h2>
+            <p className="mt-1 text-sm text-gray-400">
+              Latest updates from this project
+            </p>
+          </div>
+
+          <span className="rounded-full bg-blue-950 px-3 py-1 text-xs text-blue-300">
+            {activities.length} Activities
+          </span>
+        </div>
+
+        {loadingActivities ? (
+          <p className="py-6 text-center text-sm text-gray-400">
+            Loading activities...
+          </p>
+        ) : activities.length === 0 ? (
+          <p className="py-6 text-center text-sm text-gray-500">
+            No activity recorded yet.
+          </p>
+        ) : (
+          <div className="space-y-5">
+            {activities.map((activity) => {
+              const activityDetails: Record<
+                Activity["action"],
+                { icon: string; label: string }
+              > = {
+                PROJECT_CREATED: {
+                  icon: "📁",
+                  label: "Project Created",
+                },
+                TASK_CREATED: {
+                  icon: "📝",
+                  label: "Task Created",
+                },
+                TASK_UPDATED: {
+                  icon: "✏️",
+                  label: "Task Updated",
+                },
+                TASK_COMPLETED: {
+                  icon: "✅",
+                  label: "Task Completed",
+                },
+                TASK_STATUS_CHANGED: {
+                  icon: "🔄",
+                  label: "Task Status Changed",
+                },
+                MILESTONE_CREATED: {
+                  icon: "🎯",
+                  label: "Milestone Created",
+                },
+                MILESTONE_COMPLETED: {
+                  icon: "🏁",
+                  label: "Milestone Completed",
+                },
+              };
+
+              const details = activityDetails[activity.action];
+
+              return (
+                <div key={activity.id} className="flex gap-4">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gray-800 text-lg">
+                    {details.icon}
+                  </div>
+
+                  <div className="min-w-0 flex-1 border-b border-gray-800 pb-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h3 className="text-sm font-semibold text-white">
+                        {details.label}
+                      </h3>
+
+                      <time
+                        dateTime={activity.createdAt}
+                        className="text-xs text-gray-500"
+                      >
+                        {new Date(activity.createdAt).toLocaleString()}
+                      </time>
+                    </div>
+
+                    <p className="mt-1 break-words text-sm text-gray-400">
+                      {activity.description}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </section>
 
       {/* Error Message */}
@@ -469,9 +574,7 @@ export default function ProjectDetailsClient({
               <span />
             )}
 
-            <p className="text-xs text-gray-500">
-              {formData.title.length}/200
-            </p>
+            <p className="text-xs text-gray-500">{formData.title.length}/200</p>
           </div>
 
           <div>
@@ -595,9 +698,7 @@ export default function ProjectDetailsClient({
       {/* Project Task Summary */}
       <section className="rounded-xl border border-gray-800 bg-gray-900 p-6">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-xl font-semibold text-white">
-            Project Tasks
-          </h2>
+          <h2 className="text-xl font-semibold text-white">Project Tasks</h2>
 
           <span className="text-sm text-gray-400">
             {completedTaskCount}/{tasks.length} completed
@@ -618,9 +719,7 @@ export default function ProjectDetailsClient({
           />
         </div>
 
-        <p className="text-sm text-gray-400">
-          {taskProgress}% task progress
-        </p>
+        <p className="text-sm text-gray-400">{taskProgress}% task progress</p>
       </section>
 
       {/* Milestone Filter */}
@@ -635,9 +734,7 @@ export default function ProjectDetailsClient({
         <select
           id="milestone-filter"
           value={selectedMilestoneId}
-          onChange={(event) =>
-            setSelectedMilestoneId(event.target.value)
-          }
+          onChange={(event) => setSelectedMilestoneId(event.target.value)}
           className="w-full rounded-lg border border-gray-700 bg-gray-950 px-3 py-2 text-sm text-white outline-none focus:border-blue-500 sm:max-w-xs"
         >
           <option value="ALL">All Milestones</option>
@@ -656,9 +753,7 @@ export default function ProjectDetailsClient({
           <p className="text-sm text-gray-400">Loading tasks...</p>
         ) : filteredTasks.length === 0 ? (
           <div className="rounded-lg border border-dashed border-gray-700 p-8 text-center">
-            <p className="text-gray-400">
-              No tasks found for this milestone.
-            </p>
+            <p className="text-gray-400">No tasks found for this milestone.</p>
 
             <Link
               href="/tasks"
@@ -696,9 +791,7 @@ export default function ProjectDetailsClient({
                       </span>
 
                       {task.dueDate && (
-                        <span>
-                          Due: {toLocalDate(task.dueDate)}
-                        </span>
+                        <span>Due: {toLocalDate(task.dueDate)}</span>
                       )}
                     </div>
                   </div>
@@ -738,9 +831,7 @@ export default function ProjectDetailsClient({
                     </select>
 
                     {updatingTaskId === task.id && (
-                      <span className="text-xs text-blue-400">
-                        Updating...
-                      </span>
+                      <span className="text-xs text-blue-400">Updating...</span>
                     )}
                   </div>
                 </div>
@@ -860,10 +951,7 @@ export default function ProjectDetailsClient({
             aria-labelledby="delete-milestone-title"
             className="w-full max-w-md rounded-xl border border-gray-700 bg-gray-900 p-6"
           >
-            <h2
-              id="delete-milestone-title"
-              className="text-lg font-semibold"
-            >
+            <h2 id="delete-milestone-title" className="text-lg font-semibold">
               Delete Milestone?
             </h2>
 
