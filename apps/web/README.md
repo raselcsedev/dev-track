@@ -1,133 +1,142 @@
 # DevTrack Web
 
-The frontend application for **DevTrack**, a full-stack personal learning and project tracking platform.
+The frontend application for **DevTrack**, a personal learning and project management platform.
 
-Built with Next.js, React, TypeScript, and Tailwind CSS. The frontend communicates with a NestJS backend API for authentication, data management, and project tracking.
+Built with Next.js, React, TypeScript, and Tailwind CSS. The frontend communicates with the NestJS REST API for authentication and data management.
 
 ## Tech Stack
 
-- Next.js 16
-- React 19
-- TypeScript
-- Tailwind CSS 4
-- ESLint
-- TanStack-compatible API integration patterns
-- dnd-kit (Drag and Drop)
-- React Hooks
-
-## Project Status
-
-**Under Active Development**
-
-The core frontend features have been implemented, including authentication, dashboard analytics, learning goals, daily tasks, Kanban board, project management, milestone management, and backend API integration.
+- **Next.js 16** – React framework
+- **React 19** – UI library
+- **TypeScript** – Type safety
+- **Tailwind CSS 4** – Styling
+- **dnd-kit** – Drag-and-drop Kanban board
+- **Fetch API** – Backend communication
 
 ## Features
 
-### Authentication
+### 1. Authentication
 
-- [x] User registration
-- [x] User login
-- [x] User logout
-- [x] Authenticated user profile
-- [x] HTTP-only cookie authentication
-- [x] Protected dashboard routes
-- [x] Credential-based API requests
+- User registration
+- User login
+- Logout
+- Authenticated dashboard access
+- Cookie-based authentication
+- Protected dashboard routes
 
-### Dashboard
+### 2. Dashboard
 
-- [x] Dashboard overview
-- [x] Goal statistics
-- [x] Task statistics
-- [x] Project statistics
-- [x] Average project progress
-- [x] Recent tasks
-- [x] Recent projects
+The dashboard provides a centralized overview of learning and project progress.
 
-### Learning Goals Management
+**Overview:**
+- Total learning goals
+- Total tasks
+- Total projects
+- Overall project progress
 
-- [x] Create goals
-- [x] View goals
-- [x] Update goals
-- [x] Delete goals
-- [x] Search goals
-- [x] Filter goals by completion status
-- [x] Pagination
-- [x] Goal status management
+**Analytics:**
+- Total activities
+- Tasks completed this week
+- Seven-day weekly productivity chart
+- Recent activity timeline
+- Project-wise activity summary
 
-### Daily Task Management
+**Recent Items:**
+- Recent tasks
+- Recent projects
 
-- [x] Create tasks
-- [x] View tasks
-- [x] Update tasks
-- [x] Delete tasks
-- [x] Mark tasks as completed
-- [x] Search tasks
-- [x] Filter tasks by completion status
-- [x] Pagination
-- [x] Set task due dates
-- [x] Reusable date and time picker
-- [x] Associate tasks with projects
-- [x] Associate tasks with milestones
-- [x] Display project and milestone information
+### 3. Learning Goals
 
-### Task Kanban Board
+- Create new goals
+- View goal list
+- Update goals
+- Delete goals
+- Track goal status and progress
+- Search and filter goals
 
-- [x] Dedicated task board
-- [x] TODO column
-- [x] IN_PROGRESS column
-- [x] DONE column
-- [x] Drag-and-drop task management
-- [x] Update task status through backend API
-- [x] Synchronize task completion status
+### 4. Tasks
 
-### Project Management
+- Create tasks
+- View tasks
+- Update tasks
+- Delete tasks
+- Mark tasks as completed
+- Manage task status
+- Search and filter tasks
+- Pagination
+- Date-based filtering
+- Display linked project and milestone information
 
-- [x] Create projects
-- [x] View projects
-- [x] Update projects
-- [x] Delete projects
-- [x] Project status management
-- [x] Project start and end dates
-- [x] Associate projects with learning goals
-- [x] Project Details page
-- [x] Display milestone-based project progress
+Task statuses:
 
-### Project Milestones
+- `TODO`
+- `IN_PROGRESS`
+- `DONE`
 
-- [x] Create milestones
-- [x] View project milestones
-- [x] Update milestones
-- [x] Delete milestones
-- [x] Milestone status management
-- [x] Milestone due dates
-- [x] Display milestone completion progress
+### 5. Kanban Board
 
-### Project-wise Task Management
+A drag-and-drop interface for managing task workflow.
 
-- [x] Display tasks inside Project Details
-- [x] Filter tasks by project
-- [x] Filter project tasks by milestone
-- [x] View task completion statistics
-- [x] Update task status
-- [x] Integrate project, milestone, and task relationships
+- Three columns: To Do, In Progress, and Done
+- Drag tasks between columns
+- Update task status through the backend
+- Keep task status synchronized with the API
+
+Built with dnd-kit.
+
+### 6. Projects
+
+- Create projects
+- View project list
+- Update projects
+- Delete projects
+- Link projects with learning goals
+- Track project status
+- View project progress
+- Open project details
+
+### 7. Project Details
+
+Each project has a dedicated details page.
+
+Features include:
+
+- Project information
+- Linked learning goal
+- Project milestones
+- Milestone progress
+- Project-wise task management
+- Create and manage project tasks
+- Link tasks with milestones
+- Filter project tasks
+- Update task status
+- Recent project activity timeline
+
+### 8. Activity Timeline
+
+The project details page displays recent project activities.
+
+Activity information includes:
+
+- Activity action
+- Description
+- Creation date and time
+
+Activities are retrieved from the authenticated API with pagination.
 
 ## Application Routes
 
-The frontend uses the Next.js App Router.
-
 | Route | Description |
 |---|---|
-| `/` | Application entry point |
+| `/` | Home / entry page |
 | `/login` | User login |
 | `/register` | User registration |
-| `/dashboard` | Productivity dashboard |
+| `/dashboard` | Dashboard overview and analytics |
 | `/goals` | Learning goals management |
-| `/tasks` | Daily task management |
-| `/tasks/board` | Kanban task board |
+| `/tasks` | Task management |
+| `/tasks/board` | Kanban board |
 | `/projects` | Project management |
-| `/projects/[id]` | Project details, milestones, and related tasks |
-
-Authentication and dashboard routes are organized using Next.js route groups.
+| `/projects/[id]` | Project details, milestones, tasks, and activity timeline |
 
 ## Project Structure
 
@@ -153,24 +162,42 @@ apps/web/
 │   └── ui/
 │
 ├── lib/
-│   └── api/
-│       ├── auth.ts
-│       ├── goals.ts
-│       ├── tasks.ts
-│       ├── projects.ts
-│       └── ...
+│   └── api.ts
 │
 ├── public/
-├── .env.local
 ├── package.json
 └── README.md
 ```
 
-## Prerequisites
+## Backend Integration
 
-- Node.js 24.15 or a compatible newer release
-- npm
-- Running DevTrack NestJS API
+The frontend communicates with the NestJS API.
+
+Default API URL:
+
+```text
+http://localhost:3000
+```
+
+The API client uses:
+
+- `NEXT_PUBLIC_API_URL` for the backend URL
+- Fetch API for HTTP requests
+- `credentials: "include"` for cookie-based authentication
+- A reusable `apiRequest` helper
+- Standardized API response handling
+
+The API helper returns the response's `data` property to frontend callers.
+
+### Environment Configuration
+
+Create a `.env.local` file inside `apps/web`:
+
+```env
+NEXT_PUBLIC_API_URL=http://localhost:3000
+```
+
+Update the URL if your backend runs on a different host or port.
 
 ## Installation
 
@@ -180,197 +207,52 @@ From the repository root:
 npm install
 ```
 
-## Environment Configuration
-
-Create `.env.local` inside `apps/web/`.
-
-```env
-NEXT_PUBLIC_API_URL=http://localhost:3000
-```
-
-Use the appropriate API URL for your environment.
-
-**Security note:** Never put private secrets in `NEXT_PUBLIC_` environment variables. These variables are exposed to the browser.
-
-## Run the Development Server
-
-Start the backend API first.
+## Running the Frontend
 
 From the repository root:
-
-```bash
-npm run dev:api
-```
-
-Open another terminal at the repository root:
 
 ```bash
 npm run dev:web
 ```
 
-Or from `apps/web/`:
-
-```bash
-npm run dev
-```
-
-The frontend is configured to run at:
+The frontend runs at:
 
 ```text
 http://localhost:3001
 ```
 
-## Build for Production
+Make sure the NestJS API is also running.
 
-From the repository root:
+## Build
 
-```bash
-npm run build:web
-```
-
-Or from `apps/web/`:
-
-```bash
-npm run build
-```
-
-Start the production server:
-
-```bash
-npm run start
-```
-
-## TypeScript Validation
-
-From the repository root:
+Run the TypeScript check:
 
 ```bash
 npx tsc --noEmit -p apps/web/tsconfig.json
 ```
 
-This checks the frontend TypeScript code without generating output files.
-
-## Lint
-
-From `apps/web/`:
+Create a production build:
 
 ```bash
-npm run lint
+npm run build:web
 ```
 
-## Available Scripts
+## Validation Status
 
-| Command | Description |
-|---|---|
-| `npm run dev` | Start Next.js development server |
-| `npm run build` | Build the application |
-| `npm run start` | Start production server |
-| `npm run lint` | Run ESLint |
+After the Day 40 Dashboard Analytics & Activity Summary implementation:
 
-From the repository root:
+- Frontend TypeScript check passed
+- Next.js production build passed
+- Dashboard analytics manually tested
+- Existing dashboard overview and recent task/project sections verified
 
-| Command | Description |
-|---|---|
-| `npm run dev:web` | Start frontend development server |
-| `npm run build:web` | Build frontend application |
-
-## Backend Integration
-
-DevTrack uses a separate NestJS backend API.
-
-**Backend base URL:**
-
-```text
-http://localhost:3000
-```
-
-Configure the backend URL using `NEXT_PUBLIC_API_URL` in `.env.local`.
-
-### API Client
-
-Frontend API functions are organized inside:
-
-```text
-lib/api/
-```
-
-These modules handle communication with the backend.
-
-The frontend uses credential-enabled requests so the browser can send the HTTP-only authentication cookie.
-
-### Authentication Flow
-
-```text
-User Login
-    |
-    v
-Next.js Frontend
-    |
-    v
-NestJS Authentication API
-    |
-    v
-JWT Access Token
-    |
-    v
-HTTP-only Cookie
-    |
-    v
-Authenticated API Requests
-    |
-    v
-Protected Dashboard Features
-```
-
-### Data Integration
-
-The frontend integrates with these backend modules:
-
-- Authentication
-- Learning Goals
-- Daily Tasks
-- Task Kanban Board
-- Projects
-- Project Milestones
-- Dashboard Analytics
-
-See [Backend Documentation](../api/README.md) for API endpoints, authentication, database configuration, and backend architecture.
-
-## UI and Data Management
-
-- React Hooks for component state and lifecycle management.
-- TypeScript interfaces for API data.
-- Reusable UI components.
-- API utility modules for backend communication.
-- Next.js App Router for application navigation.
-- dnd-kit for Kanban drag-and-drop interactions.
-- Form handling and validation for data entry.
-
-## Testing & Build Status
-
-**At the completion of Day 38:**
-
-| Validation | Result |
-|---|---|
-| Frontend TypeScript check | Successful |
-| Frontend production build | Successful |
-| Authentication integration | Successful |
-| Goals and Tasks integration | Successful |
-| Kanban board integration | Successful |
-| Project and milestone integration | Successful |
-| Project-wise task management | Successful |
-| Manual browser testing | Successful |
+These results represent the validation performed during the Day 40 development checkpoint.
 
 ## Related Documentation
 
-- [Main Project README](../../README.md)
-- [Backend README](../api/README.md)
-- [NestJS Complete Guide — Bangla + English (PDF)](../../docs/DevTrack_NestJS_Complete_Guide_Bangla_English.pdf)
+- Root project documentation: [`../../README.md`](../../README.md)
+- Backend API documentation: [`../api/README.md`](../api/README.md)
 
-## Resources
+## Project
 
-- [Next.js Documentation](https://nextjs.org/docs)
-- [React Documentation](https://react.dev/)
-- [TypeScript Documentation](https://www.typescriptlang.org/docs/)
-- [Tailwind CSS Documentation](https://tailwindcss.com/docs)
-- [dnd-kit Documentation](https://dnd-kit.com/)
+GitHub: https://github.com/raselcsedev/dev-track

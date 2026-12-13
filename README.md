@@ -1,14 +1,22 @@
 # DevTrack — Personal Learning & Project Tracker
 
-A full-stack application for managing learning goals, daily tasks, and personal projects. DevTrack helps users organize their learning journey, track daily progress, manage project milestones, and monitor overall productivity through a centralized dashboard.
+DevTrack is a full-stack personal learning and project tracking application. It helps users organize learning goals, manage daily tasks, track projects and milestones, and monitor productivity through an analytics dashboard.
+
+The project is also a practical full-stack learning journey using Next.js, NestJS, Prisma, and MySQL.
 
 ## Project Status
 
 **Under Active Development**
 
-Core features including authentication, learning goals, daily tasks, project tracking, project milestones, task management, automatic progress calculation, Kanban board, and dashboard analytics have been implemented.
+Core features implemented:
 
-DevTrack is also being developed as a practical full-stack learning project using Next.js, NestJS, Prisma, and MySQL.
+- Authentication and user-specific resource management
+- Learning Goals and Daily Tasks
+- Project and Milestone Management
+- Goal, Project, Milestone, and Task Relationships
+- Drag-and-Drop Kanban Board
+- Project Activity Timeline
+- Dashboard Analytics and Weekly Productivity Summary
 
 ## Tech Stack
 
@@ -17,12 +25,14 @@ DevTrack is also being developed as a practical full-stack learning project usin
 - React 19
 - TypeScript
 - Tailwind CSS 4
+- dnd-kit
 
 ### Backend
 - NestJS 12
 - TypeScript
 - Prisma ORM 7
 - MySQL
+- MariaDB Driver Adapter
 - Passport.js
 - JWT Authentication
 - bcrypt
@@ -37,125 +47,104 @@ DevTrack is also being developed as a practical full-stack learning project usin
 
 ## Features
 
-### Authentication & Authorization
+### 1. Authentication & Authorization
 
-- [x] User registration
-- [x] User login
+- [x] User registration and login
 - [x] User logout
 - [x] JWT-based authentication
-- [x] HTTP-only cookie authentication
+- [x] HTTP-only authentication cookie
 - [x] Protected API routes
-- [x] Current authenticated user endpoint
+- [x] Authenticated user profile endpoint
 - [x] Password hashing with bcrypt
-- [x] User-specific data ownership
+- [x] User-specific resource ownership
 - [x] Unauthorized access protection
 
-### Learning Goals Management
+### 2. Learning Goals Management
 
-- [x] Create learning goals
-- [x] View all goals
+- [x] Create, view, update, and delete goals
 - [x] Retrieve individual goals
-- [x] Update goals
-- [x] Delete goals
 - [x] Mark goals as completed
 - [x] Search goals
-- [x] Filter goals by status
-- [x] Pagination support
+- [x] Filter by completion status
+- [x] Pagination
 - [x] User-specific goal management
 - [x] Frontend CRUD interface
-- [x] Delete confirmation modal
 
-### Daily Task Management
+### 3. Daily Task Management
 
-- [x] Create daily tasks
-- [x] View all tasks
+- [x] Create, view, update, and delete tasks
 - [x] Retrieve individual tasks
-- [x] Update tasks
-- [x] Delete tasks
 - [x] Mark tasks as completed
-- [x] Manage task descriptions
-- [x] Set task due dates
-- [x] Search tasks
-- [x] Filter tasks by completion status
-- [x] Filter tasks by project
-- [x] Pagination support
+- [x] Task descriptions and due dates
+- [x] Search and filtering
+- [x] Filter by completion status
+- [x] Filter by project
+- [x] Pagination
 - [x] User-specific task management
-- [x] Frontend CRUD interface
 - [x] Reusable date and time picker
-- [x] Associate tasks with projects
-- [x] Associate tasks with project milestones
+- [x] Associate tasks with projects and milestones
 - [x] Display related project and milestone information
 
-### Task Kanban Board
+### 4. Task Kanban Board
 
 - [x] Dedicated task board
 - [x] TODO column
 - [x] IN_PROGRESS column
 - [x] DONE column
 - [x] Drag-and-drop task management
-- [x] Update task status through API
-- [x] Synchronize task completion with DONE status
+- [x] Backend task status updates
+- [x] Synchronize DONE status with task completion
 
 **Task Status Options:**
 
-- TODO
-- IN_PROGRESS
-- DONE
+- `TODO`
+- `IN_PROGRESS`
+- `DONE`
 
-### Project Tracking
+### 5. Project Management
 
-- [x] Create projects
-- [x] View all projects
-- [x] Retrieve individual projects
-- [x] Update projects
-- [x] Delete projects
-- [x] Manage project status
-- [x] Set project start and end dates
-- [x] Track project progress (0–100%)
+- [x] Create, view, update, and delete projects
+- [x] Project status management
+- [x] Project start and end dates
+- [x] Track project progress
 - [x] Associate projects with learning goals
 - [x] User-specific project management
-- [x] Frontend project management interface
 - [x] Project Details page
 - [x] Project-wise task management
 - [x] Filter project tasks by milestone
-- [x] View project task completion statistics
+- [x] Task completion statistics
 
 **Project Status Options:**
 
-- PLANNED
-- IN_PROGRESS
-- COMPLETED
-- ON_HOLD
+- `PLANNED`
+- `IN_PROGRESS`
+- `COMPLETED`
+- `ON_HOLD`
 
-### Project Milestones
+### 6. Project Milestones
 
-- [x] Create project milestones
-- [x] Retrieve milestones for a project
-- [x] Update milestones
-- [x] Delete milestones
-- [x] Manage milestone status
-- [x] Set milestone due dates
-- [x] Track milestone completion
+- [x] Create, view, update, and delete milestones
+- [x] Milestone status management
+- [x] Milestone due dates
 - [x] Project-specific milestone management
-- [x] Frontend milestone CRUD interface
-- [x] Automatic project progress calculation
 - [x] Associate tasks with milestones
+- [x] Automatic project progress calculation
 
 **Milestone Status Options:**
 
-- PENDING
-- IN_PROGRESS
-- COMPLETED
+- `PENDING`
+- `IN_PROGRESS`
+- `COMPLETED`
 
-**Automatic Project Progress Calculation:**
+**Project Progress Calculation:**
 
-Project progress is calculated based on completed milestones:
+Project progress is calculated from completed milestones:
 
 `(Completed Milestones / Total Milestones) × 100`
 
-The calculated percentage is rounded to the nearest integer. Projects without milestones have 0% progress.
+The result is rounded to the nearest integer. Projects without milestones have 0% progress.
 
-### Goal, Project & Task Relationships
+### 7. Goal, Project, Milestone & Task Relationships
 
 DevTrack supports relationships between learning goals, projects, milestones, and tasks.
 
@@ -176,9 +165,9 @@ Goal
 - A Task can optionally belong to a Project.
 - A Task can optionally belong to a Milestone.
 - A Milestone belongs to a Project.
-- When a task is assigned to a milestone, its project relationship is automatically established if needed.
+- Assigning a task to a milestone automatically establishes its project relationship when needed.
 - A task's milestone must belong to the same project as the task.
-- Users can only associate their own goals, projects, and milestones.
+- Users can only associate their own resources.
 
 **Deletion behavior:**
 
@@ -186,21 +175,53 @@ Goal
 - Deleting a Project also deletes its associated Tasks and Milestones.
 - Deleting a Milestone unlinks its associated Tasks.
 
-### Dashboard & Analytics
+### 8. Project Activity Timeline
 
-- [x] Dashboard overview
-- [x] Total goals statistics
-- [x] Completed and pending goals
-- [x] Total tasks statistics
-- [x] Completed and pending tasks
-- [x] Total projects statistics
-- [x] Completed projects statistics
+- [x] Automatically record project activities
+- [x] Track project creation
+- [x] Track task creation and updates
+- [x] Track task completion
+- [x] Track task status changes
+- [x] Track milestone creation and completion
+- [x] Store activity timestamps
+- [x] Retrieve project activities through an authenticated API
+- [x] Paginated project activity endpoint
+- [x] Project Details activity timeline
+
+**Supported Activity Actions:**
+
+- `PROJECT_CREATED`
+- `TASK_CREATED`
+- `TASK_UPDATED`
+- `TASK_COMPLETED`
+- `TASK_STATUS_CHANGED`
+- `MILESTONE_CREATED`
+- `MILESTONE_COMPLETED`
+
+### 9. Dashboard & Analytics
+
+**Dashboard Overview**
+
+- [x] Total, completed, and pending goals
+- [x] Total, completed, and pending tasks
+- [x] Total and completed projects
 - [x] Average project progress
 - [x] Recent tasks
 - [x] Recent projects
-- [x] Authenticated dashboard
 
-### Backend Architecture & Quality
+**Dashboard Analytics**
+
+- [x] Total project activities
+- [x] Completed tasks this week
+- [x] Weekly productivity summary
+- [x] Seven-day productivity visualization
+- [x] Recent activity list
+- [x] Project-wise activity summary
+- [x] Activity counts and proportional project bars
+
+Weekly productivity is calculated using task completion activity timestamps for the current UTC week.
+
+### 10. Backend Architecture & Quality
 
 - [x] Modular NestJS architecture
 - [x] Prisma ORM integration
@@ -208,10 +229,10 @@ Goal
 - [x] Global ValidationPipe
 - [x] Custom response interceptor
 - [x] Global HTTP exception filter
-- [x] Reusable custom pipes
+- [x] Custom pipes
 - [x] Service and controller unit tests
 - [x] Protected resource ownership checks
-- [x] Project and milestone relationship validation
+- [x] Relationship validation
 - [x] Search, filtering, and pagination
 - [x] Centralized API error handling
 
@@ -219,12 +240,12 @@ Goal
 
 | Screen | Description |
 |---|---|
-| Dashboard | View productivity statistics and recent activities |
-| Goals | Create, manage, search, and filter learning goals |
-| Tasks | Manage daily tasks with search, filtering, and pagination |
-| Task Board | Manage task status using a Kanban board |
-| Projects | Create and manage personal projects |
-| Project Details | View project information, manage milestones, and track related tasks |
+| Dashboard | Productivity overview, weekly analytics, and activity summary |
+| Goals | Manage and search learning goals |
+| Tasks | Manage daily tasks with filtering and pagination |
+| Task Board | Manage task status through Kanban |
+| Projects | Create and manage projects |
+| Project Details | Manage milestones, tasks, and activity timeline |
 | Login | Authenticate existing users |
 | Register | Create a new account |
 
@@ -238,6 +259,7 @@ devtrack/
 │   │   │   ├── migrations/
 │   │   │   └── schema.prisma
 │   │   ├── src/
+│   │   │   ├── activities/
 │   │   │   ├── auth/
 │   │   │   ├── common/
 │   │   │   ├── dashboard/
@@ -278,8 +300,6 @@ devtrack/
 
 ### Prerequisites
 
-Make sure you have the following installed:
-
 - Node.js 24.x or compatible newer release
 - npm 11.x
 - MySQL Server
@@ -294,61 +314,55 @@ cd dev-track
 
 ### 2. Install Dependencies
 
-Install dependencies for both applications from the project root:
-
 ```bash
 npm install
 ```
 
 ### 3. Configure Environment Variables
 
-Create an `.env` file inside `apps/api/`.
+Create `apps/api/.env`:
 
 ```env
 DATABASE_URL="mysql://USER:PASSWORD@localhost:3306/devtrack_db"
 JWT_SECRET="your_strong_random_secret"
 ```
 
-Replace the database username and password with your own MySQL credentials.
-
-Create an `.env.local` file inside `apps/web/`.
+Create `apps/web/.env.local`:
 
 ```env
 NEXT_PUBLIC_API_URL=http://localhost:3000
 ```
 
-**Important:** Never commit your `.env` or `.env.local` files or expose your JWT secret.
+Replace the database credentials and JWT secret with your own values.
 
-See [Backend Documentation](apps/api/README.md) for additional database configuration details.
+Never commit environment files or expose private secrets.
+
+See the [Backend Documentation](apps/api/README.md) for additional database configuration details.
 
 ### 4. Set Up the Database
 
-From the backend workspace:
+From the API directory:
 
 ```bash
 cd apps/api
 npx prisma migrate dev --config prisma7.config.ts
 ```
 
-Return to the project root before starting the applications:
+Return to the repository root:
 
 ```bash
 cd ../..
 ```
 
-### 5. Run the Development Servers
+### 5. Run Development Servers
 
-From the project root:
-
-**Start Backend:**
+Start the backend:
 
 ```bash
 npm run dev:api
 ```
 
-**Start Frontend:**
-
-Open another terminal at the project root:
+Open another terminal at the repository root and start the frontend:
 
 ```bash
 npm run dev:web
@@ -378,12 +392,12 @@ All protected endpoints require authentication.
 
 ### Authentication
 
-| Method | Endpoint | Description | Access |
-|---|---|---|---|
-| POST | `/auth/register` | Register a new user | Public |
-| POST | `/auth/login` | Login | Public |
-| GET | `/auth/me` | Get authenticated user | Protected |
-| POST | `/auth/logout` | Logout | Protected |
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/auth/register` | Register a new user |
+| POST | `/auth/login` | Login |
+| GET | `/auth/me` | Get authenticated user |
+| POST | `/auth/logout` | Logout |
 
 Login establishes an HTTP-only authentication cookie.
 
@@ -397,7 +411,7 @@ Login establishes an HTTP-only authentication cookie.
 | PATCH | `/goals/:id` | Update a goal |
 | DELETE | `/goals/:id` | Delete a goal |
 
-**Example query:**
+Example:
 
 ```text
 GET /goals?search=NestJS&completed=false&page=1&limit=10
@@ -412,10 +426,10 @@ GET /goals?search=NestJS&completed=false&page=1&limit=10
 | GET | `/tasks/:id` | Get a specific task |
 | PATCH | `/tasks/:id` | Update a task |
 | DELETE | `/tasks/:id` | Delete a task |
-| GET | `/tasks/board` | Get tasks for the Kanban board |
+| GET | `/tasks/board` | Get Kanban board tasks |
 | PATCH | `/tasks/:id/status` | Update task status |
 
-**Example query:**
+Examples:
 
 ```text
 GET /tasks?search=NestJS&completed=false&page=1&limit=10
@@ -427,7 +441,7 @@ GET /tasks?projectId=1
 | Method | Endpoint | Description |
 |---|---|---|
 | POST | `/projects` | Create a project |
-| GET | `/projects` | Get all projects |
+| GET | `/projects` | Get projects |
 | GET | `/projects/:id` | Get a specific project |
 | PATCH | `/projects/:id` | Update a project |
 | DELETE | `/projects/:id` | Delete a project |
@@ -441,22 +455,21 @@ GET /tasks?projectId=1
 | PATCH | `/projects/:projectId/milestones/:id` | Update a milestone |
 | DELETE | `/projects/:projectId/milestones/:id` | Delete a milestone |
 
-Project progress is automatically recalculated whenever milestones are created, updated, or deleted.
+### Activities
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/activities/projects/:projectId?page=1&limit=10` | Get paginated activities for a project |
 
 ### Dashboard
 
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | `/dashboard/overview` | Get dashboard statistics and recent activities |
+| GET | `/dashboard/overview` | Get dashboard overview and analytics |
 
-The dashboard overview includes:
+Dashboard analytics include activity totals, weekly task completions, recent activities, and project-wise activity summaries.
 
-- Total, completed, and pending goals
-- Total, completed, and pending tasks
-- Total and completed projects
-- Average project progress
-- Recent tasks
-- Recent projects
+See [Backend Documentation](apps/api/README.md) for more details.
 
 ## API Response Format
 
@@ -474,7 +487,7 @@ Error responses include status information, a message, timestamp, and request pa
 ## Security
 
 - Passwords are hashed using bcrypt.
-- JWT-based authentication protects private endpoints.
+- JWT authentication protects private endpoints.
 - Authentication cookies are HTTP-only.
 - Protected resources are scoped to the authenticated user.
 - DTO validation helps prevent invalid request data.
@@ -483,18 +496,19 @@ Error responses include status information, a message, timestamp, and request pa
 
 ## Testing & Build Status
 
-**At the completion of Day 38:**
+**Day 40 verification:**
 
 | Validation | Result |
 |---|---|
-| Backend unit tests | 78 tests passed |
+| Backend unit test files | 16 passed |
+| Backend unit tests | 92 passed |
+| Backend TypeScript check | Successful |
 | Backend production build | Successful |
 | Frontend TypeScript check | Successful |
 | Frontend production build | Successful |
-| Project and milestone relationship tests | Successful |
-| Project-wise task filtering tests | Successful |
-| Kanban board and drag-and-drop testing | Successful |
-| Manual browser testing | Successful |
+| Dashboard analytics unit tests | Successful |
+| Dashboard manual testing | Successful |
+| Activity timeline manual testing | Successful |
 
 ## Documentation
 
@@ -504,11 +518,7 @@ Error responses include status information, a message, timestamp, and request pa
 
 ### NestJS Complete Guide (Bangla + English)
 
-Want to understand how this project is built with NestJS?
-
-I've prepared a practical NestJS learning guide using examples and concepts from the DevTrack project.
-
-The guide covers:
+The practical guide covers:
 
 - Backend fundamentals and NestJS architecture
 - Modules, Controllers, Services, and Dependency Injection
@@ -521,30 +531,24 @@ The guide covers:
 - Next.js and NestJS integration
 - Advanced NestJS concepts and learning roadmap
 
-**[Read the NestJS Complete Guide (PDF)](docs/DevTrack_NestJS_Complete_Guide_Bangla_English.pdf)**
-
-This guide is especially useful for Bangla-speaking developers who want to learn NestJS through a practical full-stack project.
-
 ## Development Approach
 
-DevTrack is being developed incrementally through a practical full-stack learning process:
+DevTrack is developed incrementally through a practical full-stack learning process:
 
-1. Understand the requirement
-2. Design and implement the feature
-3. Integrate frontend and backend
-4. Test API and UI functionality
-5. Review and improve the implementation
-6. Commit and push changes to GitHub
+1. Understand the requirement.
+2. Design and implement the feature.
+3. Integrate frontend and backend.
+4. Test API and UI functionality.
+5. Review and improve the implementation.
+6. Commit and push changes to GitHub.
 
 ## Future Improvements
 
-- [ ] Advanced search and filtering across all modules
-- [ ] Improved dashboard analytics and visualizations
-- [ ] Pagination for projects
 - [ ] Notifications and reminders
 - [ ] Additional automated integration and E2E tests
 - [ ] Production deployment
 - [ ] Improved user experience and accessibility
+- [ ] Additional productivity reporting
 
 ## Author
 

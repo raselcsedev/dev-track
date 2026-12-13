@@ -1,231 +1,249 @@
 # DevTrack API
 
-The backend application for **DevTrack**, a full-stack personal learning and project tracking platform.
+A NestJS REST API for **DevTrack**, a personal learning and project management application.
 
-Built with NestJS, TypeScript, Prisma ORM, and MySQL.
+The API provides authentication, learning goals, tasks, projects, milestones, project activity tracking, and dashboard analytics. It uses Prisma ORM with MySQL.
 
 ## Tech Stack
 
-- NestJS 12
-- Node.js
-- TypeScript
-- Prisma ORM 7
-- MySQL
-- MariaDB Driver Adapter
-- JWT Authentication
-- Passport
-- bcrypt
-- class-validator
-- class-transformer
-- Vitest
-- Swagger / OpenAPI
+- **NestJS** – Backend framework
+- **TypeScript** – Programming language
+- **Prisma ORM** – Database ORM
+- **MySQL** – Relational database
+- **JWT** – Authentication
+- **HTTP-only Cookies** – Token storage
+- **bcrypt** – Password hashing
+- **Vitest** – Unit testing
 
 ## Features
 
-### Authentication & Authorization
+### 1. Authentication
 
-- [x] User registration
-- [x] Password hashing with bcrypt
-- [x] User login and logout
-- [x] JWT access token generation
-- [x] Passport JWT strategy
-- [x] HTTP-only cookie authentication
-- [x] Protected API endpoints
-- [x] Current authenticated user profile
-- [x] User-specific resource ownership
-- [x] Unauthorized access protection
+- User registration
+- User login and logout
+- Get authenticated user profile
+- JWT-based authentication
+- HTTP-only access token cookie
+- Password hashing with bcrypt
 
-### Learning Goals
+### 2. Learning Goals
 
-- [x] Create, read, update, and delete goals
-- [x] Search by title
-- [x] Filter by completion status
-- [x] Pagination
-- [x] User-specific goal management
-- [x] Associate goals with projects through project relationships
+- Create, read, update, and delete goals
+- Track goal progress and status
+- Search and filter goals
+- Pagination
+- User-specific data access
 
-### Daily Tasks
+### 3. Tasks
 
-- [x] Create, read, update, and delete tasks
-- [x] Completion status management
-- [x] Task descriptions
-- [x] Due date management
-- [x] Search and filtering
-- [x] Filter tasks by completion status
-- [x] Filter tasks by project
-- [x] Pagination
-- [x] User-specific task management
-- [x] Associate tasks with projects
-- [x] Associate tasks with milestones
-- [x] Validate project and milestone relationships
+- Create, read, update, and delete tasks
+- Task completion tracking
+- Task status management:
+  - `TODO`
+  - `IN_PROGRESS`
+  - `DONE`
+- Search and filter tasks
+- Pagination
+- Date-based task filtering
+- Kanban board data
+- Update task status through the board
 
-### Task Kanban Board
+### 4. Projects
 
-- [x] Dedicated task board API
-- [x] Retrieve tasks grouped by status
-- [x] Update task status
-- [x] Support TODO, IN_PROGRESS, and DONE statuses
-- [x] Synchronize DONE status with task completion
+- Create, read, update, and delete projects
+- Link projects with learning goals
+- Track project status and progress
+- User-specific project access
+- Project-wise task management
 
-**Task Status Options:**
+### 5. Milestones
 
-- `TODO`
-- `IN_PROGRESS`
-- `DONE`
+- Create milestones under a project
+- List project milestones
+- Update and delete milestones
+- Track milestone status:
+  - `PENDING`
+  - `IN_PROGRESS`
+  - `COMPLETED`
+- Calculate project milestone progress
 
-### Project Tracking
+Milestone progress is calculated using:
 
-- [x] Create, read, update, and delete projects
-- [x] Project status management
-- [x] Progress tracking (0–100%)
-- [x] Start and end dates
-- [x] User-specific project management
-- [x] Associate projects with learning goals
-- [x] Retrieve project-specific tasks
-- [x] Filter tasks by project ID
-- [x] Validate project ownership
+`Completed Milestones / Total Milestones × 100`
 
-**Project Status Options:**
+If a project has no milestones, its milestone progress is `0%`.
 
-- `PLANNED`
-- `IN_PROGRESS`
-- `COMPLETED`
-- `ON_HOLD`
+### 6. Project Activity Timeline
 
-### Project Milestones
+The activity system records important events related to projects.
 
-- [x] Create project milestones
-- [x] Retrieve milestones for a project
-- [x] Update milestones
-- [x] Delete milestones
-- [x] Milestone status management
-- [x] Milestone due date management
-- [x] Project-specific milestone management
-- [x] Associate tasks with milestones
-- [x] Automatic project progress calculation
+Supported activity actions:
 
-**Milestone Status Options:**
+- `PROJECT_CREATED`
+- `TASK_CREATED`
+- `TASK_UPDATED`
+- `TASK_COMPLETED`
+- `TASK_STATUS_CHANGED`
+- `MILESTONE_CREATED`
+- `MILESTONE_COMPLETED`
 
-- `PENDING`
-- `IN_PROGRESS`
-- `COMPLETED`
+Activities include:
 
-**Automatic Project Progress Calculation**
+- Action type
+- Description
+- Related project
+- User
+- Creation timestamp
 
-Project progress is calculated using completed milestones:
+The API provides a paginated endpoint for retrieving a project's activity history. Users can only access activities belonging to their own projects.
 
-`(Completed Milestones / Total Milestones) × 100`
+### 7. Dashboard Analytics
 
-The result is rounded to the nearest integer. Projects without milestones have 0% progress.
+The dashboard endpoint provides an overview of the user's learning and project activities.
 
-Project progress is recalculated when milestones are created, updated, or deleted.
+Analytics include:
 
-### Goal, Project & Task Relationships
+- Total activities
+- Tasks completed this week
+- Seven-day productivity data
+- Recent activities
+- Project-wise activity summary
 
-DevTrack supports relationships between learning goals, projects, milestones, and tasks.
+Weekly productivity is calculated from `TASK_COMPLETED` activity records for the current UTC week, Monday through Sunday.
 
-```text
-Goal
- └── Projects
-      ├── Milestones
-      │    └── Tasks
-      └── Tasks
-```
-
-**Relationship rules:**
-
-- One Goal can have multiple Projects.
-- A Project can optionally belong to a Goal.
-- One Project can have multiple Milestones.
-- One Project can have multiple Tasks.
-- A Task can optionally belong to a Project.
-- A Task can optionally belong to a Milestone.
-- A Milestone belongs to a Project.
-- When a task is assigned to a milestone, its project relationship is automatically established if needed.
-- A task's milestone must belong to the same project as the task.
-- Users can only associate their own goals, projects, and milestones.
-
-**Deletion behavior:**
-
-- Deleting a Goal unlinks its Projects.
-- Deleting a Project also deletes its associated Tasks and Milestones.
-- Deleting a Milestone unlinks its associated Tasks.
-
-### Dashboard
-
-- [x] Goal statistics
-- [x] Task statistics
-- [x] Project statistics
-- [x] Average project progress
-- [x] Recent tasks
-- [x] Recent projects
-- [x] Authenticated dashboard overview
-
-### Backend Architecture
-
-- [x] Modular NestJS architecture
-- [x] Prisma database integration
-- [x] DTO-based request validation
-- [x] Global ValidationPipe
-- [x] Custom validation pipes
-- [x] Global response interceptor
-- [x] Global HTTP exception filter
-- [x] Application logging
-- [x] Resource ownership enforcement
-- [x] Unit testing with Vitest
-- [x] Swagger API documentation
+The dashboard also includes the existing goal, task, and project overview statistics.
 
 ## Project Structure
 
 ```text
 apps/api/
 ├── prisma/
-│   ├── migrations/
 │   └── schema.prisma
 │
 ├── src/
+│   ├── activities/
+│   │   ├── activities.controller.ts
+│   │   ├── activities.service.ts
+│   │   └── activities.module.ts
+│   │
 │   ├── auth/
-│   │   ├── dto/
-│   │   ├── guards/
-│   │   ├── strategies/
-│   │   ├── auth.controller.ts
-│   │   ├── auth.module.ts
-│   │   └── auth.service.ts
-│   │
-│   ├── common/
-│   │   ├── decorators/
-│   │   ├── filters/
-│   │   ├── interceptors/
-│   │   └── pipes/
-│   │
 │   ├── dashboard/
 │   ├── goals/
-│   │   └── dto/
 │   ├── milestones/
-│   │   └── dto/
 │   ├── projects/
-│   │   └── dto/
 │   ├── tasks/
-│   │   └── dto/
+│   │
 │   ├── prisma/
-│   ├── generated/
-│   │   └── prisma/
+│   │   ├── prisma.module.ts
+│   │   └── prisma.service.ts
+│   │
+│   ├── common/
 │   │
 │   ├── app.module.ts
 │   └── main.ts
 │
-├── .env
 ├── prisma7.config.ts
 ├── package.json
 └── README.md
 ```
 
-## Prerequisites
+## Database Relationships
 
-- Node.js 24.x or compatible newer release
-- npm 11.x
-- MySQL Server
-- Git
+The main database relationships are:
+
+- A **User** can have multiple Goals.
+- A **User** can have multiple Tasks.
+- A **User** can have multiple Projects.
+- A **Goal** can be associated with multiple Projects.
+- A **Project** can have multiple Tasks.
+- A **Project** can have multiple Milestones.
+- A **Milestone** can be associated with multiple Tasks.
+- A **Project** can have multiple Activities.
+- A **User** can have multiple Activities.
+
+### Relationship behavior
+
+- A project's `goalId` is optional.
+- A task's `projectId` is optional.
+- A task's `milestoneId` is optional.
+- When a task is linked to a milestone without an explicit project, its project is derived from that milestone.
+- A milestone must belong to the same project as its linked task.
+- Linked goals, projects, and milestones must belong to the authenticated user.
+- Deleting a goal unlinks associated projects.
+- Deleting a project also deletes its related tasks, milestones, and activities.
+- Deleting a milestone unlinks its associated tasks.
+
+## API Endpoints
+
+Base URL:
+
+```text
+http://localhost:3000
+```
+
+All endpoints below are relative to the base URL.
+
+### Authentication
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/auth/register` | Register a new user |
+| POST | `/auth/login` | Login |
+| GET | `/auth/me` | Get current authenticated user |
+| POST | `/auth/logout` | Logout |
+
+### Goals
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/goals` | Create a goal |
+| GET | `/goals` | Get goals |
+| GET | `/goals/:id` | Get a goal by ID |
+| PATCH | `/goals/:id` | Update a goal |
+| DELETE | `/goals/:id` | Delete a goal |
+
+### Tasks
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/tasks` | Create a task |
+| GET | `/tasks` | Get tasks |
+| GET | `/tasks/:id` | Get a task by ID |
+| PATCH | `/tasks/:id` | Update a task |
+| DELETE | `/tasks/:id` | Delete a task |
+| GET | `/tasks/board` | Get Kanban board tasks |
+| PATCH | `/tasks/:id/status` | Update task status |
+
+### Projects
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/projects` | Create a project |
+| GET | `/projects` | Get projects |
+| GET | `/projects/:id` | Get a project by ID |
+| PATCH | `/projects/:id` | Update a project |
+| DELETE | `/projects/:id` | Delete a project |
+
+### Milestones
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/projects/:projectId/milestones` | Create a milestone |
+| GET | `/projects/:projectId/milestones` | Get project milestones |
+| PATCH | `/projects/:projectId/milestones/:id` | Update a milestone |
+| DELETE | `/projects/:projectId/milestones/:id` | Delete a milestone |
+
+### Activities
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/activities/projects/:projectId?page=1&limit=10` | Get paginated project activities |
+
+### Dashboard
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/dashboard/overview` | Get dashboard overview and analytics |
 
 ## Installation
 
@@ -237,69 +255,45 @@ npm install
 
 ## Environment Configuration
 
-Create an `.env` file inside `apps/api/`.
+Configure the database connection and other required environment variables according to the API's Prisma and application configuration.
+
+Example database connection string:
 
 ```env
-JWT_SECRET="your_strong_random_secret"
-DATABASE_URL="mysql://USER:PASSWORD@localhost:3306/devtrack_db"
+DATABASE_URL="mysql://root:password@localhost:3306/devtrack_db"
 ```
 
-Replace `USER` and `PASSWORD` with your MySQL credentials.
+Update the username, password, host, and database name according to your local MySQL setup.
 
-**Security recommendations:**
-
-- Never commit `.env`.
-- Never expose JWT secrets.
-- Use strong, randomly generated secrets.
-- Keep database credentials outside source code.
-
-## Database Configuration Note
-
-Prisma CLI uses `DATABASE_URL` through `prisma7.config.ts`.
-
-The current `PrismaService` uses `PrismaMariaDb` directly and has local database connection settings configured in its constructor.
-
-These runtime settings should be moved to environment-based configuration before production deployment.
+The Prisma CLI reads its configuration from `prisma7.config.ts`.
 
 ## Database Setup
 
-Create the database in MySQL:
-
-```sql
-CREATE DATABASE devtrack_db;
-```
-
-From the API directory:
+Run Prisma commands from `apps/api`:
 
 ```bash
 cd apps/api
 ```
 
-Apply migrations during local development:
+Generate the Prisma Client:
 
 ```bash
-npx prisma migrate dev --config prisma7.config.ts
+npx prisma generate
 ```
 
-Generate Prisma Client:
+Run database migrations:
 
 ```bash
-npx prisma generate --config prisma7.config.ts
+npx prisma migrate dev
 ```
 
-Format the Prisma schema:
+Open Prisma Studio:
 
 ```bash
-npx prisma format --config prisma7.config.ts
+npx prisma studio
 ```
 
-Return to the repository root:
-
-```bash
-cd ../..
-```
-
-## Run the Application
+## Running the API
 
 From the repository root:
 
@@ -307,251 +301,66 @@ From the repository root:
 npm run dev:api
 ```
 
-Or from `apps/api/`:
-
-```bash
-npm run start:dev
-```
-
-**Backend URL:**
+The API runs at:
 
 ```text
 http://localhost:3000
 ```
 
-## Build
-
-From the repository root:
-
-```bash
-npm run build:api
-```
-
-Or from `apps/api/`:
-
-```bash
-npm run build
-```
-
-## API Overview
-
-**Base URL:** `http://localhost:3000`
-
-All protected endpoints require authentication.
-
-### Authentication
-
-| Method | Endpoint | Description | Access |
-|---|---|---|---|
-| POST | `/auth/register` | Register a user | Public |
-| POST | `/auth/login` | Login and set authentication cookie | Public |
-| GET | `/auth/me` | Get authenticated user profile | Protected |
-| POST | `/auth/logout` | Clear authentication cookie | Available |
-
-The login endpoint sets an HTTP-only cookie named `access_token`.
-
-The frontend sends requests with credentials enabled.
-
-### Goals
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/goals` | Create a goal |
-| GET | `/goals` | Get goals with search, filtering, and pagination |
-| GET | `/goals/:id` | Get a goal by ID |
-| PATCH | `/goals/:id` | Update a goal |
-| DELETE | `/goals/:id` | Delete a goal |
-
-All Goals endpoints require authentication.
-
-**Query Parameters:**
-
-```http
-GET /goals?search=NestJS&completed=false&page=1&limit=10
-```
-
-| Parameter | Description |
-|---|---|
-| `search` | Search goals by title |
-| `completed` | Filter by completion status |
-| `page` | Page number |
-| `limit` | Number of records per page |
-
-### Tasks
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/tasks` | Create a task |
-| GET | `/tasks` | Get tasks with search, filtering, and pagination |
-| GET | `/tasks/:id` | Get a task by ID |
-| PATCH | `/tasks/:id` | Update a task |
-| DELETE | `/tasks/:id` | Delete a task |
-| GET | `/tasks/board` | Get tasks for the Kanban board |
-| PATCH | `/tasks/:id/status` | Update task status |
-
-All Tasks endpoints require authentication.
-
-**Query Parameters:**
-
-```http
-GET /tasks?search=NestJS&completed=false&page=1&limit=10
-GET /tasks?projectId=1
-```
-
-| Parameter | Description |
-|---|---|
-| `search` | Search tasks |
-| `completed` | Filter by completion status |
-| `projectId` | Filter tasks by project |
-| `page` | Page number |
-| `limit` | Number of records per page |
-
-### Projects
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/projects` | Create a project |
-| GET | `/projects` | Get user's projects |
-| GET | `/projects/:id` | Get a project by ID |
-| PATCH | `/projects/:id` | Update a project |
-| DELETE | `/projects/:id` | Delete a project |
-
-All Projects endpoints require authentication.
-
-### Project Milestones
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/projects/:projectId/milestones` | Create a milestone |
-| GET | `/projects/:projectId/milestones` | Get project milestones |
-| PATCH | `/projects/:projectId/milestones/:id` | Update a milestone |
-| DELETE | `/projects/:projectId/milestones/:id` | Delete a milestone |
-
-All milestone endpoints require authentication and are scoped to the corresponding project.
-
-**Milestone Status Values:**
-
-- `PENDING`
-- `IN_PROGRESS`
-- `COMPLETED`
-
-Project progress is automatically recalculated whenever milestones are created, updated, or deleted.
-
-### Dashboard
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/dashboard/overview` | Get dashboard statistics and recent activities |
-
-The overview includes:
-
-- Total, completed, and pending goals
-- Total, completed, and pending tasks
-- Total and completed projects
-- Average project progress
-- Recent tasks
-- Recent projects
-
-The endpoint requires authentication.
-
-## API Response Format
-
-Successful API responses use a consistent structure:
-
-```json
-{
-  "success": true,
-  "data": {}
-}
-```
-
-Error responses include:
-
-- `success`
-- `statusCode`
-- `message`
-- `timestamp`
-- `path`
-
-## Authentication
-
-Authentication uses JWT with Passport.
-
-The access token is stored in an HTTP-only cookie named `access_token`.
-
-**Cookie configuration:**
-
-- `httpOnly: true`
-- `sameSite: lax`
-- `secure` in production
-- One-hour expiration
-
-Protected endpoints use `JwtAuthGuard`.
-
-User-specific resources are scoped to the authenticated user to enforce ownership.
-
 ## Testing
 
-Run unit tests from the repository root:
+Run all API unit tests:
 
 ```bash
-npm test --workspace=apps/api
+cd apps/api
+npm test
+```
+
+Run a specific test file:
+
+```bash
+npm test -- tasks.service.spec.ts
 ```
 
 Run tests in watch mode:
 
 ```bash
-npm run test:watch --workspace=apps/api
+npm run test:watch
 ```
 
-Run test coverage:
+Run the API TypeScript build:
 
 ```bash
-npm run test:cov --workspace=apps/api
+npm run build
 ```
 
-Run end-to-end tests:
+## Validation Status
 
-```bash
-npm run test:e2e --workspace=apps/api
-```
+After the Day 40 Dashboard Analytics & Activity Summary implementation:
 
-### Current Test Status
+- **16 test files passed**
+- **92 unit tests passed**
+- API TypeScript check passed
+- API production build passed
 
-**At the completion of Day 38:**
+These results represent the validation performed during the Day 40 development checkpoint.
 
-| Validation | Result |
-|---|---|
-| Backend unit tests | 78 tests passed |
-| Backend production build | Successful |
-| Project and milestone relationship tests | Successful |
-| Project-wise task filtering tests | Successful |
-| Task status and Kanban API testing | Successful |
+## Development Notes
 
-## Available Scripts
-
-| Command | Description |
-|---|---|
-| `npm run start:dev` | Start development server |
-| `npm run start` | Start application |
-| `npm run start:prod` | Start production build |
-| `npm run build` | Compile application |
-| `npm run lint` | Run Oxlint |
-| `npm run format` | Format source files |
-| `npm run test` | Run unit tests |
-| `npm run test:watch` | Run tests in watch mode |
-| `npm run test:cov` | Run test coverage |
-| `npm run test:e2e` | Run end-to-end tests |
+- The API uses NestJS modules to organize application features.
+- Prisma is used for database access.
+- Authentication uses JWT stored in an HTTP-only cookie.
+- Protected resources are scoped to the authenticated user.
+- Global request validation is configured using NestJS `ValidationPipe`.
+- A response interceptor standardizes API responses.
+- A global exception filter handles application errors.
+- The Prisma module is globally available to other modules.
 
 ## Related Documentation
 
-- [Main Project README](../../README.md)
-- [Frontend README](../web/README.md)
-- [NestJS Complete Guide — Bangla + English](../../docs/DevTrack_NestJS_Complete_Guide_Bangla_English.pdf)
+- Root project documentation: [`../../README.md`](../../README.md)
+- Frontend documentation: [`../web/README.md`](../web/README.md)
 
-## Resources
+## Project
 
-- [NestJS Documentation](https://docs.nestjs.com/)
-- [Prisma Documentation](https://www.prisma.io/docs)
-- [MySQL Documentation](https://dev.mysql.com/doc/)
-- [Passport Documentation](https://www.passportjs.org/)
+GitHub: https://github.com/raselcsedev/dev-track
