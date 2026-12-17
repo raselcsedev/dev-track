@@ -46,6 +46,7 @@ export type TaskMinAggregateOutputType = {
   description: string | null
   completed: boolean | null
   status: $Enums.TaskStatus | null
+  priority: $Enums.TaskPriority | null
   dueDate: Date | null
   userId: number | null
   projectId: number | null
@@ -60,6 +61,7 @@ export type TaskMaxAggregateOutputType = {
   description: string | null
   completed: boolean | null
   status: $Enums.TaskStatus | null
+  priority: $Enums.TaskPriority | null
   dueDate: Date | null
   userId: number | null
   projectId: number | null
@@ -74,6 +76,7 @@ export type TaskCountAggregateOutputType = {
   description: number
   completed: number
   status: number
+  priority: number
   dueDate: number
   userId: number
   projectId: number
@@ -104,6 +107,7 @@ export type TaskMinAggregateInputType = {
   description?: true
   completed?: true
   status?: true
+  priority?: true
   dueDate?: true
   userId?: true
   projectId?: true
@@ -118,6 +122,7 @@ export type TaskMaxAggregateInputType = {
   description?: true
   completed?: true
   status?: true
+  priority?: true
   dueDate?: true
   userId?: true
   projectId?: true
@@ -132,6 +137,7 @@ export type TaskCountAggregateInputType = {
   description?: true
   completed?: true
   status?: true
+  priority?: true
   dueDate?: true
   userId?: true
   projectId?: true
@@ -233,6 +239,7 @@ export type TaskGroupByOutputType = {
   description: string | null
   completed: boolean
   status: $Enums.TaskStatus
+  priority: $Enums.TaskPriority
   dueDate: Date | null
   userId: number
   projectId: number | null
@@ -270,6 +277,7 @@ export type TaskWhereInput = {
   description?: Prisma.StringNullableFilter<"Task"> | string | null
   completed?: Prisma.BoolFilter<"Task"> | boolean
   status?: Prisma.EnumTaskStatusFilter<"Task"> | $Enums.TaskStatus
+  priority?: Prisma.EnumTaskPriorityFilter<"Task"> | $Enums.TaskPriority
   dueDate?: Prisma.DateTimeNullableFilter<"Task"> | Date | string | null
   userId?: Prisma.IntFilter<"Task"> | number
   projectId?: Prisma.IntNullableFilter<"Task"> | number | null
@@ -287,6 +295,7 @@ export type TaskOrderByWithRelationInput = {
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   completed?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  priority?: Prisma.SortOrder
   dueDate?: Prisma.SortOrderInput | Prisma.SortOrder
   userId?: Prisma.SortOrder
   projectId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -308,6 +317,7 @@ export type TaskWhereUniqueInput = Prisma.AtLeast<{
   description?: Prisma.StringNullableFilter<"Task"> | string | null
   completed?: Prisma.BoolFilter<"Task"> | boolean
   status?: Prisma.EnumTaskStatusFilter<"Task"> | $Enums.TaskStatus
+  priority?: Prisma.EnumTaskPriorityFilter<"Task"> | $Enums.TaskPriority
   dueDate?: Prisma.DateTimeNullableFilter<"Task"> | Date | string | null
   userId?: Prisma.IntFilter<"Task"> | number
   projectId?: Prisma.IntNullableFilter<"Task"> | number | null
@@ -325,6 +335,7 @@ export type TaskOrderByWithAggregationInput = {
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   completed?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  priority?: Prisma.SortOrder
   dueDate?: Prisma.SortOrderInput | Prisma.SortOrder
   userId?: Prisma.SortOrder
   projectId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -347,6 +358,7 @@ export type TaskScalarWhereWithAggregatesInput = {
   description?: Prisma.StringNullableWithAggregatesFilter<"Task"> | string | null
   completed?: Prisma.BoolWithAggregatesFilter<"Task"> | boolean
   status?: Prisma.EnumTaskStatusWithAggregatesFilter<"Task"> | $Enums.TaskStatus
+  priority?: Prisma.EnumTaskPriorityWithAggregatesFilter<"Task"> | $Enums.TaskPriority
   dueDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Task"> | Date | string | null
   userId?: Prisma.IntWithAggregatesFilter<"Task"> | number
   projectId?: Prisma.IntNullableWithAggregatesFilter<"Task"> | number | null
@@ -360,6 +372,7 @@ export type TaskCreateInput = {
   description?: string | null
   completed?: boolean
   status?: $Enums.TaskStatus
+  priority?: $Enums.TaskPriority
   dueDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -374,6 +387,7 @@ export type TaskUncheckedCreateInput = {
   description?: string | null
   completed?: boolean
   status?: $Enums.TaskStatus
+  priority?: $Enums.TaskPriority
   dueDate?: Date | string | null
   userId: number
   projectId?: number | null
@@ -387,6 +401,7 @@ export type TaskUpdateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   completed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
+  priority?: Prisma.EnumTaskPriorityFieldUpdateOperationsInput | $Enums.TaskPriority
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -401,6 +416,7 @@ export type TaskUncheckedUpdateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   completed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
+  priority?: Prisma.EnumTaskPriorityFieldUpdateOperationsInput | $Enums.TaskPriority
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   userId?: Prisma.IntFieldUpdateOperationsInput | number
   projectId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -415,6 +431,7 @@ export type TaskCreateManyInput = {
   description?: string | null
   completed?: boolean
   status?: $Enums.TaskStatus
+  priority?: $Enums.TaskPriority
   dueDate?: Date | string | null
   userId: number
   projectId?: number | null
@@ -428,6 +445,7 @@ export type TaskUpdateManyMutationInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   completed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
+  priority?: Prisma.EnumTaskPriorityFieldUpdateOperationsInput | $Enums.TaskPriority
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -439,6 +457,7 @@ export type TaskUncheckedUpdateManyInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   completed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
+  priority?: Prisma.EnumTaskPriorityFieldUpdateOperationsInput | $Enums.TaskPriority
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   userId?: Prisma.IntFieldUpdateOperationsInput | number
   projectId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -469,6 +488,7 @@ export type TaskCountOrderByAggregateInput = {
   description?: Prisma.SortOrder
   completed?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  priority?: Prisma.SortOrder
   dueDate?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   projectId?: Prisma.SortOrder
@@ -490,6 +510,7 @@ export type TaskMaxOrderByAggregateInput = {
   description?: Prisma.SortOrder
   completed?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  priority?: Prisma.SortOrder
   dueDate?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   projectId?: Prisma.SortOrder
@@ -504,6 +525,7 @@ export type TaskMinOrderByAggregateInput = {
   description?: Prisma.SortOrder
   completed?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  priority?: Prisma.SortOrder
   dueDate?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   projectId?: Prisma.SortOrder
@@ -563,6 +585,10 @@ export type TaskUncheckedUpdateManyWithoutUserNestedInput = {
 
 export type EnumTaskStatusFieldUpdateOperationsInput = {
   set?: $Enums.TaskStatus
+}
+
+export type EnumTaskPriorityFieldUpdateOperationsInput = {
+  set?: $Enums.TaskPriority
 }
 
 export type NullableDateTimeFieldUpdateOperationsInput = {
@@ -666,6 +692,7 @@ export type TaskCreateWithoutUserInput = {
   description?: string | null
   completed?: boolean
   status?: $Enums.TaskStatus
+  priority?: $Enums.TaskPriority
   dueDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -679,6 +706,7 @@ export type TaskUncheckedCreateWithoutUserInput = {
   description?: string | null
   completed?: boolean
   status?: $Enums.TaskStatus
+  priority?: $Enums.TaskPriority
   dueDate?: Date | string | null
   projectId?: number | null
   milestoneId?: number | null
@@ -721,6 +749,7 @@ export type TaskScalarWhereInput = {
   description?: Prisma.StringNullableFilter<"Task"> | string | null
   completed?: Prisma.BoolFilter<"Task"> | boolean
   status?: Prisma.EnumTaskStatusFilter<"Task"> | $Enums.TaskStatus
+  priority?: Prisma.EnumTaskPriorityFilter<"Task"> | $Enums.TaskPriority
   dueDate?: Prisma.DateTimeNullableFilter<"Task"> | Date | string | null
   userId?: Prisma.IntFilter<"Task"> | number
   projectId?: Prisma.IntNullableFilter<"Task"> | number | null
@@ -734,6 +763,7 @@ export type TaskCreateWithoutProjectInput = {
   description?: string | null
   completed?: boolean
   status?: $Enums.TaskStatus
+  priority?: $Enums.TaskPriority
   dueDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -747,6 +777,7 @@ export type TaskUncheckedCreateWithoutProjectInput = {
   description?: string | null
   completed?: boolean
   status?: $Enums.TaskStatus
+  priority?: $Enums.TaskPriority
   dueDate?: Date | string | null
   userId: number
   milestoneId?: number | null
@@ -785,6 +816,7 @@ export type TaskCreateWithoutMilestoneInput = {
   description?: string | null
   completed?: boolean
   status?: $Enums.TaskStatus
+  priority?: $Enums.TaskPriority
   dueDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -798,6 +830,7 @@ export type TaskUncheckedCreateWithoutMilestoneInput = {
   description?: string | null
   completed?: boolean
   status?: $Enums.TaskStatus
+  priority?: $Enums.TaskPriority
   dueDate?: Date | string | null
   userId: number
   projectId?: number | null
@@ -837,6 +870,7 @@ export type TaskCreateManyUserInput = {
   description?: string | null
   completed?: boolean
   status?: $Enums.TaskStatus
+  priority?: $Enums.TaskPriority
   dueDate?: Date | string | null
   projectId?: number | null
   milestoneId?: number | null
@@ -849,6 +883,7 @@ export type TaskUpdateWithoutUserInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   completed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
+  priority?: Prisma.EnumTaskPriorityFieldUpdateOperationsInput | $Enums.TaskPriority
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -862,6 +897,7 @@ export type TaskUncheckedUpdateWithoutUserInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   completed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
+  priority?: Prisma.EnumTaskPriorityFieldUpdateOperationsInput | $Enums.TaskPriority
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   projectId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   milestoneId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -875,6 +911,7 @@ export type TaskUncheckedUpdateManyWithoutUserInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   completed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
+  priority?: Prisma.EnumTaskPriorityFieldUpdateOperationsInput | $Enums.TaskPriority
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   projectId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   milestoneId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -888,6 +925,7 @@ export type TaskCreateManyProjectInput = {
   description?: string | null
   completed?: boolean
   status?: $Enums.TaskStatus
+  priority?: $Enums.TaskPriority
   dueDate?: Date | string | null
   userId: number
   milestoneId?: number | null
@@ -900,6 +938,7 @@ export type TaskUpdateWithoutProjectInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   completed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
+  priority?: Prisma.EnumTaskPriorityFieldUpdateOperationsInput | $Enums.TaskPriority
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -913,6 +952,7 @@ export type TaskUncheckedUpdateWithoutProjectInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   completed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
+  priority?: Prisma.EnumTaskPriorityFieldUpdateOperationsInput | $Enums.TaskPriority
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   userId?: Prisma.IntFieldUpdateOperationsInput | number
   milestoneId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -926,6 +966,7 @@ export type TaskUncheckedUpdateManyWithoutProjectInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   completed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
+  priority?: Prisma.EnumTaskPriorityFieldUpdateOperationsInput | $Enums.TaskPriority
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   userId?: Prisma.IntFieldUpdateOperationsInput | number
   milestoneId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -939,6 +980,7 @@ export type TaskCreateManyMilestoneInput = {
   description?: string | null
   completed?: boolean
   status?: $Enums.TaskStatus
+  priority?: $Enums.TaskPriority
   dueDate?: Date | string | null
   userId: number
   projectId?: number | null
@@ -951,6 +993,7 @@ export type TaskUpdateWithoutMilestoneInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   completed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
+  priority?: Prisma.EnumTaskPriorityFieldUpdateOperationsInput | $Enums.TaskPriority
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -964,6 +1007,7 @@ export type TaskUncheckedUpdateWithoutMilestoneInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   completed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
+  priority?: Prisma.EnumTaskPriorityFieldUpdateOperationsInput | $Enums.TaskPriority
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   userId?: Prisma.IntFieldUpdateOperationsInput | number
   projectId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -977,6 +1021,7 @@ export type TaskUncheckedUpdateManyWithoutMilestoneInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   completed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
+  priority?: Prisma.EnumTaskPriorityFieldUpdateOperationsInput | $Enums.TaskPriority
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   userId?: Prisma.IntFieldUpdateOperationsInput | number
   projectId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -992,6 +1037,7 @@ export type TaskSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   description?: boolean
   completed?: boolean
   status?: boolean
+  priority?: boolean
   dueDate?: boolean
   userId?: boolean
   projectId?: boolean
@@ -1011,6 +1057,7 @@ export type TaskSelectScalar = {
   description?: boolean
   completed?: boolean
   status?: boolean
+  priority?: boolean
   dueDate?: boolean
   userId?: boolean
   projectId?: boolean
@@ -1019,7 +1066,7 @@ export type TaskSelectScalar = {
   updatedAt?: boolean
 }
 
-export type TaskOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "description" | "completed" | "status" | "dueDate" | "userId" | "projectId" | "milestoneId" | "createdAt" | "updatedAt", ExtArgs["result"]["task"]>
+export type TaskOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "description" | "completed" | "status" | "priority" | "dueDate" | "userId" | "projectId" | "milestoneId" | "createdAt" | "updatedAt", ExtArgs["result"]["task"]>
 export type TaskInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   project?: boolean | Prisma.Task$projectArgs<ExtArgs>
@@ -1039,6 +1086,7 @@ export type $TaskPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     description: string | null
     completed: boolean
     status: $Enums.TaskStatus
+    priority: $Enums.TaskPriority
     dueDate: Date | null
     userId: number
     projectId: number | null
@@ -1422,6 +1470,7 @@ export interface TaskFieldRefs {
   readonly description: Prisma.FieldRef<"Task", 'String'>
   readonly completed: Prisma.FieldRef<"Task", 'Boolean'>
   readonly status: Prisma.FieldRef<"Task", 'TaskStatus'>
+  readonly priority: Prisma.FieldRef<"Task", 'TaskPriority'>
   readonly dueDate: Prisma.FieldRef<"Task", 'DateTime'>
   readonly userId: Prisma.FieldRef<"Task", 'Int'>
   readonly projectId: Prisma.FieldRef<"Task", 'Int'>

@@ -13,6 +13,7 @@ export interface Task {
   status: TaskStatus;
   projectId: number | null;
   milestoneId: number | null;
+  priority: TaskPriority;
 }
 
 export interface TaskBoardResponse {
@@ -39,6 +40,7 @@ export interface GetTasksParams {
   projectId?: number;
   page?: number;
   limit?: number;
+  priority?: TaskPriority;
 }
 
 // Create task request payload
@@ -48,6 +50,7 @@ export interface CreateTaskPayload {
   dueDate?: string;
   projectId?: number | null;
   milestoneId?: number | null;
+  priority?: TaskPriority;
 }
 
 // Update task request payload
@@ -58,6 +61,7 @@ export interface UpdateTaskPayload {
   completed?: boolean;
   projectId?: number | null;
   milestoneId?: number | null;
+  priority?: TaskPriority;
 }
 
 // Get tasks with search, filter and pagination
@@ -77,6 +81,10 @@ export async function getTasks(
   if (params.projectId !== undefined) {
     query.set("projectId", String(params.projectId));
   }
+
+  if (params.priority) {
+  query.set("priority", params.priority);
+}
 
   if (params.page !== undefined) {
     query.set("page", String(params.page));
@@ -139,3 +147,7 @@ export async function updateTaskStatus(
     body: JSON.stringify({ status }),
   });
 }
+
+export type TaskPriority = "LOW" | "MEDIUM" | "HIGH";
+
+

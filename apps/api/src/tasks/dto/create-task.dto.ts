@@ -1,6 +1,6 @@
-
 import {
   IsDateString,
+  IsEnum,
   IsInt,
   IsNotEmpty,
   IsOptional,
@@ -8,6 +8,8 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
+
+import { TaskPriority } from '../../generated/prisma/client.js';
 
 export class CreateTaskDto {
   @IsString()
@@ -25,6 +27,10 @@ export class CreateTaskDto {
   dueDate?: string;
 
   @IsOptional()
+  @IsEnum(TaskPriority)
+  priority?: TaskPriority;
+
+  @IsOptional()
   @IsInt()
   @Min(1)
   projectId?: number | null;
@@ -33,5 +39,4 @@ export class CreateTaskDto {
   @IsInt()
   @Min(1)
   milestoneId?: number | null;
-
 }

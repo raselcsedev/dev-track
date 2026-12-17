@@ -60,6 +60,7 @@ describe('TasksService', () => {
         title: 'Learn NestJS Testing',
         description: 'Practice unit testing with Vitest',
         dueDate: '2026-11-30T18:00:00.000Z',
+        priority: 'HIGH' as const,
       };
 
       const mockTask = {
@@ -83,6 +84,7 @@ describe('TasksService', () => {
           title: createTaskDto.title,
           description: createTaskDto.description,
           dueDate: new Date(createTaskDto.dueDate),
+          priority: 'HIGH',
           userId,
           projectId: null,
           milestoneId: null,
@@ -268,6 +270,36 @@ describe('TasksService', () => {
       });
     });
 
+    it('should filter tasks by priority', async () => {
+      const userId = 2;
+
+      prismaMock.task.findMany.mockResolvedValue([]);
+      prismaMock.task.count.mockResolvedValue(0);
+
+      await service.findAll(userId, {
+        priority: 'HIGH',
+        page: 1,
+        limit: 10,
+      });
+
+      expect(prismaMock.task.findMany).toHaveBeenCalledWith({
+        where: {
+          userId,
+          priority: 'HIGH',
+        },
+        orderBy: { createdAt: 'desc' },
+        skip: 0,
+        take: 10,
+      });
+
+      expect(prismaMock.task.count).toHaveBeenCalledWith({
+        where: {
+          userId,
+          priority: 'HIGH',
+        },
+      });
+    });
+
     it('should filter tasks by projectId', async () => {
       const userId = 2;
       const projectId = 5;
@@ -392,6 +424,7 @@ describe('TasksService', () => {
       const updateTaskDto = {
         title: 'Learn Advanced NestJS',
         completed: true,
+        priority: 'HIGH' as const,
       };
 
       const existingTask = {
@@ -436,6 +469,7 @@ describe('TasksService', () => {
           milestoneId: null,
           completed: true,
           status: 'DONE',
+          priority: 'HIGH',
         },
       });
 

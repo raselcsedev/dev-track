@@ -1,6 +1,7 @@
 import { Transform, Type } from 'class-transformer';
 import {
   IsBoolean,
+  IsEnum,
   IsInt,
   IsOptional,
   IsString,
@@ -8,6 +9,7 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
+import { TaskPriority } from '../../generated/prisma/client.js';
 
 export class GetTasksQueryDto {
   @IsOptional()
@@ -32,6 +34,10 @@ export class GetTasksQueryDto {
   @IsInt()
   @Min(1)
   projectId?: number;
+
+  @IsOptional()
+  @IsEnum(TaskPriority)
+  priority?: TaskPriority;
 
   @IsOptional()
   @Type(() => Number)

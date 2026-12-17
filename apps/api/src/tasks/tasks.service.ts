@@ -85,7 +85,7 @@ export class TasksService {
 
   // Create a new task
   async create(userId: number, createTaskDto: CreateTaskDto) {
-    const { title, description, dueDate, projectId, milestoneId } =
+    const { title, description, dueDate, priority, projectId, milestoneId } =
       createTaskDto;
 
     const resolvedProjectId = await this.validateTaskRelations(
@@ -99,6 +99,7 @@ export class TasksService {
         title,
         description: description ?? null,
         dueDate: dueDate ? new Date(dueDate) : null,
+        priority,
         projectId: resolvedProjectId,
         milestoneId: milestoneId ?? null,
         userId,
@@ -117,7 +118,7 @@ export class TasksService {
 
   // Get all tasks of a user
   async findAll(userId: number, query: GetTasksQueryDto) {
-    const { search, completed, projectId, page, limit } = query;
+    const { search, completed, projectId, priority, page, limit } = query;
 
     // Validate project ownership when filtering by project
     if (projectId !== undefined) {
@@ -137,6 +138,7 @@ export class TasksService {
       userId,
       ...(projectId !== undefined && { projectId }),
       ...(completed !== undefined && { completed }),
+      ...(priority && { priority }),
       ...(search && {
         OR: [
           { title: { contains: search } },

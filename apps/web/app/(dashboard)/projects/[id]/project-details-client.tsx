@@ -798,6 +798,18 @@ export default function ProjectDetailsClient({
 
                   {/* Task Status */}
                   <div className="flex flex-col gap-2 sm:min-w-40">
+                    {/* Task Priority */}
+                    <span
+                      className={`w-fit rounded-full px-3 py-1 text-xs font-medium ${
+                        task.priority === "HIGH"
+                          ? "bg-red-500/10 text-red-400"
+                          : task.priority === "LOW"
+                            ? "bg-gray-500/10 text-gray-400"
+                            : "bg-blue-500/10 text-blue-400"
+                      }`}
+                    >
+                      {task.priority} Priority
+                    </span>
                     <span
                       className={`w-fit rounded-full px-3 py-1 text-xs font-medium ${getTaskStatusStyle(task.status)}`}
                     >

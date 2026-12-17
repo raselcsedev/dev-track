@@ -36,6 +36,7 @@ export default function TasksPage() {
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [priorityFilter, setPriorityFilter] = useState("all");
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
   const [totalTasks, setTotalTasks] = useState(0);
@@ -53,6 +54,7 @@ export default function TasksPage() {
     title: "",
     description: "",
     dueDate: "",
+    priority: "MEDIUM",
     projectId: null,
     milestoneId: null,
   });
@@ -151,6 +153,9 @@ export default function TasksPage() {
       } else if (statusFilter === "pending") {
         params.completed = false;
       }
+      if (priorityFilter !== "all") {
+        params.priority = priorityFilter as "LOW" | "MEDIUM" | "HIGH";
+      }
 
       const response = await getTasks(params);
 
@@ -163,7 +168,7 @@ export default function TasksPage() {
     } finally {
       setLoading(false);
     }
-  }, [router, currentPage, search, statusFilter]);
+  }, [router, currentPage, search, statusFilter, priorityFilter]);
 
   useEffect(() => {
     fetchTasks();
@@ -190,6 +195,7 @@ export default function TasksPage() {
       title: "",
       description: "",
       dueDate: "",
+      priority: "MEDIUM",
       projectId: null,
       milestoneId: null,
     });
@@ -214,6 +220,7 @@ export default function TasksPage() {
       title: task.title,
       description: task.description ?? "",
       dueDate: toLocalDateTime(task.dueDate),
+      priority: task.priority,
       projectId: task.projectId,
       milestoneId: task.milestoneId,
     });
@@ -242,6 +249,7 @@ export default function TasksPage() {
         dueDate: formData.dueDate
           ? new Date(formData.dueDate).toISOString()
           : undefined,
+        priority: formData.priority,
         projectId: formData.projectId ?? null,
         milestoneId: formData.milestoneId ?? null,
       };
@@ -383,6 +391,32 @@ export default function TasksPage() {
                 rows={3}
                 className="w-full rounded-lg border border-gray-700 bg-gray-950 px-4 py-3 outline-none focus:border-blue-500"
               />
+            </div>
+
+            {/* Priority Selection */}
+            <div>
+              <label
+                htmlFor="priority"
+                className="mb-2 block text-sm font-medium"
+              >
+                Task Priority
+              </label>
+
+              <select
+                id="priority"
+                value={formData.priority ?? "MEDIUM"}
+                onChange={(e) =>
+                  setFormData((prev) => ({
+                    ...prev,
+                    priority: e.target.value as "LOW" | "MEDIUM" | "HIGH",
+                  }))
+                }
+                className="w-full rounded-lg border border-gray-700 bg-gray-950 px-4 py-3 outline-none focus:border-blue-500"
+              >
+                <option value="LOW">Low</option>
+                <option value="MEDIUM">Medium</option>
+                <option value="HIGH">High</option>
+              </select>
             </div>
 
             {/* Project Selection */}
@@ -544,6 +578,29 @@ export default function TasksPage() {
                 <option value="pending">Pending</option>
               </select>
             </div>
+            <div>
+              <label
+                htmlFor="taskPriority"
+                className="mb-2 block text-sm font-medium"
+              >
+                Filter by Priority
+              </label>
+
+              <select
+                id="taskPriority"
+                value={priorityFilter}
+                onChange={(e) => {
+                  setPriorityFilter(e.target.value);
+                  setCurrentPage(1);
+                }}
+                className="w-full rounded-lg border border-gray-700 bg-gray-950 px-4 py-3 outline-none focus:border-blue-500"
+              >
+                <option value="all">All Priorities</option>
+                <option value="LOW">Low</option>
+                <option value="MEDIUM">Medium</option>
+                <option value="HIGH">High</option>
+              </select>
+            </div>
           </div>
         </section>
 
@@ -576,18 +633,34 @@ export default function TasksPage() {
                     key={task.id}
                     className="rounded-xl border border-gray-800 bg-gray-900 p-6"
                   >
-                    <div className="flex items-center justify-between gap-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
                       <h3 className="text-lg font-semibold">{task.title}</h3>
 
-                      <span
-                        className={`rounded-full px-3 py-1 text-xs font-medium ${
-                          task.completed
-                            ? "bg-green-500/10 text-green-400"
-                            : "bg-yellow-500/10 text-yellow-400"
-                        }`}
-                      >
-                        {task.completed ? "Completed" : "Pending"}
-                      </span>
+                      <div className="flex flex-wrap items-center gap-2">
+                        {/* Priority Badge */}
+                        <span
+                          className={`rounded-full px-3 py-1 text-xs font-medium ${
+                            task.priority === "HIGH"
+                              ? "bg-red-500/10 text-red-400"
+                              : task.priority === "LOW"
+                                ? "bg-gray-500/10 text-gray-400"
+                                : "bg-blue-500/10 text-blue-400"
+                          }`}
+                        >
+                          {task.priority} Priority
+                        </span>
+
+                        {/* Task Status Badge */}
+                        <span
+                          className={`rounded-full px-3 py-1 text-xs font-medium ${
+                            task.completed
+                              ? "bg-green-500/10 text-green-400"
+                              : "bg-yellow-500/10 text-yellow-400"
+                          }`}
+                        >
+                          {task.completed ? "Completed" : "Pending"}
+                        </span>
+                      </div>
                     </div>
 
                     <p className="mt-2 text-sm text-gray-400">
