@@ -56,6 +56,7 @@ export const ModelName = {
   Task: 'Task',
   Project: 'Project',
   Milestone: 'Milestone',
+  Tag: 'Tag',
   Activity: 'Activity'
 } as const
 
@@ -149,6 +150,18 @@ export const MilestoneScalarFieldEnum = {
 export type MilestoneScalarFieldEnum = (typeof MilestoneScalarFieldEnum)[keyof typeof MilestoneScalarFieldEnum]
 
 
+export const TagScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  color: 'color',
+  userId: 'userId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TagScalarFieldEnum = (typeof TagScalarFieldEnum)[keyof typeof TagScalarFieldEnum]
+
+
 export const ActivityScalarFieldEnum = {
   id: 'id',
   action: 'action',
@@ -216,6 +229,14 @@ export const MilestoneOrderByRelevanceFieldEnum = {
 } as const
 
 export type MilestoneOrderByRelevanceFieldEnum = (typeof MilestoneOrderByRelevanceFieldEnum)[keyof typeof MilestoneOrderByRelevanceFieldEnum]
+
+
+export const TagOrderByRelevanceFieldEnum = {
+  name: 'name',
+  color: 'color'
+} as const
+
+export type TagOrderByRelevanceFieldEnum = (typeof TagOrderByRelevanceFieldEnum)[keyof typeof TagOrderByRelevanceFieldEnum]
 
 
 export const ActivityOrderByRelevanceFieldEnum = {

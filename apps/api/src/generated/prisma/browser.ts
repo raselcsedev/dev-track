@@ -43,6 +43,11 @@ export type Project = Prisma.ProjectModel
  */
 export type Milestone = Prisma.MilestoneModel
 /**
+ * Model Tag
+ * 
+ */
+export type Tag = Prisma.TagModel
+/**
  * Model Activity
  * 
  */

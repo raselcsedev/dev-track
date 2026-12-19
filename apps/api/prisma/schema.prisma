@@ -31,18 +31,19 @@ model User {
   tasks      Task[]
   projects   Project[]
   activities Activity[]
+  tags       Tag[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
 
 model Task {
-  id          Int        @id @default(autoincrement())
+  id          Int          @id @default(autoincrement())
   title       String
   description String?
-  completed   Boolean    @default(false)
-  status      TaskStatus @default(TODO)
-  priority TaskPriority @default(MEDIUM)
+  completed   Boolean      @default(false)
+  status      TaskStatus   @default(TODO)
+  priority    TaskPriority @default(MEDIUM)
   dueDate     DateTime?
 
   userId Int
@@ -53,9 +54,9 @@ model Task {
 
   milestoneId Int?
   milestone   Milestone? @relation(fields: [milestoneId], references: [id], onDelete: SetNull)
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  tags        Tag[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
 }
 
 enum ProjectStatus {
@@ -118,6 +119,23 @@ model Milestone {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   tasks     Task[]
+}
+
+model Tag {
+  id        Int      @id @default(autoincrement())
+  name      String
+  color     String   @default("#64748b")
+
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  tasks     Task[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, name])
+  @@index([userId])
 }
 
 enum ActivityAction {

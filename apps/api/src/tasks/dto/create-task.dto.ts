@@ -1,3 +1,4 @@
+
 import {
   IsDateString,
   IsEnum,
@@ -7,6 +8,8 @@ import {
   IsString,
   MaxLength,
   Min,
+  IsArray,
+  ArrayUnique,
 } from 'class-validator';
 
 import { TaskPriority } from '../../generated/prisma/client.js';
@@ -39,4 +42,11 @@ export class CreateTaskDto {
   @IsInt()
   @Min(1)
   milestoneId?: number | null;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayUnique()
+  @IsInt({ each: true })
+  @Min(1, { each: true })
+  tagIds?: number[];
 }

@@ -18,7 +18,7 @@ import {
   Milestone,
 } from "@/lib/api/projects";
 import DateTimePicker from "@/components/ui/date-time-picker";
-
+import { getTags, createTag, updateTag, deleteTag, Tag } from "@/lib/api/tags";
 export default function TasksPage() {
   const router = useRouter();
 
@@ -48,6 +48,14 @@ export default function TasksPage() {
     Record<number, string>
   >({});
 
+  const [tags, setTags] = useState<Tag[]>([]);
+  const [selectedTagFilter, setSelectedTagFilter] = useState("all");
+
+  const [tagName, setTagName] = useState("");
+  const [tagColor, setTagColor] = useState("#64748b");
+  const [editingTagId, setEditingTagId] = useState<number | null>(null);
+  const [savingTag, setSavingTag] = useState(false);
+
   const TASKS_PER_PAGE = 5;
 
   const [formData, setFormData] = useState<CreateTaskPayload>({
@@ -57,7 +65,17 @@ export default function TasksPage() {
     priority: "MEDIUM",
     projectId: null,
     milestoneId: null,
+    tagIds: [],
   });
+
+  const fetchTags = useCallback(async () => {
+    try {
+      const data = await getTags();
+      setTags(data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load tags");
+    }
+  }, []);
 
   const fetchTaskMilestones = useCallback(async (projectList: Project[]) => {
     try {
@@ -144,6 +162,10 @@ export default function TasksPage() {
         limit: TASKS_PER_PAGE,
       };
 
+      if (selectedTagFilter !== "all") {
+        params.tagId = Number(selectedTagFilter);
+      }
+
       if (search.trim()) {
         params.search = search.trim();
       }
@@ -168,7 +190,14 @@ export default function TasksPage() {
     } finally {
       setLoading(false);
     }
-  }, [router, currentPage, search, statusFilter, priorityFilter]);
+  }, [
+    router,
+    currentPage,
+    search,
+    statusFilter,
+    priorityFilter,
+    selectedTagFilter,
+  ]);
 
   useEffect(() => {
     fetchTasks();
@@ -177,6 +206,10 @@ export default function TasksPage() {
   useEffect(() => {
     void fetchProjects();
   }, [fetchProjects]);
+
+  useEffect(() => {
+    void fetchTags();
+  }, [fetchTags]);
 
   function handleChange(
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
@@ -198,6 +231,7 @@ export default function TasksPage() {
       priority: "MEDIUM",
       projectId: null,
       milestoneId: null,
+      tagIds: [],
     });
     setMilestones([]);
   }
@@ -223,6 +257,7 @@ export default function TasksPage() {
       priority: task.priority,
       projectId: task.projectId,
       milestoneId: task.milestoneId,
+      tagIds: task.tags?.map((tag) => tag.id) ?? [],
     });
 
     setMilestones([]);
@@ -233,6 +268,85 @@ export default function TasksPage() {
 
     setError("");
     setSuccess("");
+  }
+
+  async function handleTagSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+
+    if (!tagName.trim()) return;
+
+    setSavingTag(true);
+    setError("");
+    setSuccess("");
+
+    try {
+      if (editingTagId !== null) {
+        await updateTag(editingTagId, {
+          name: tagName.trim(),
+          color: tagColor,
+        });
+
+        setSuccess("Tag updated successfully!");
+      } else {
+        await createTag({
+          name: tagName.trim(),
+          color: tagColor,
+        });
+
+        setSuccess("Tag created successfully!");
+      }
+
+      setTagName("");
+      setTagColor("#64748b");
+      setEditingTagId(null);
+
+      await fetchTags();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to save tag");
+    } finally {
+      setSavingTag(false);
+    }
+  }
+
+  function handleEditTag(tag: Tag) {
+    setEditingTagId(tag.id);
+    setTagName(tag.name);
+    setTagColor(tag.color);
+    setError("");
+    setSuccess("");
+  }
+
+  async function handleDeleteTag(id: number) {
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this tag?",
+    );
+
+    if (!confirmed) return;
+
+    setError("");
+    setSuccess("");
+
+    try {
+      await deleteTag(id);
+
+      if (selectedTagFilter === String(id)) {
+        setSelectedTagFilter("all");
+        setCurrentPage(1);
+      }
+
+      if (editingTagId === id) {
+        setEditingTagId(null);
+        setTagName("");
+        setTagColor("#64748b");
+      }
+
+      setSuccess("Tag deleted successfully!");
+
+      await fetchTags();
+      await fetchTasks();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to delete tag");
+    }
   }
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
@@ -252,6 +366,7 @@ export default function TasksPage() {
         priority: formData.priority,
         projectId: formData.projectId ?? null,
         milestoneId: formData.milestoneId ?? null,
+        tagIds: formData.tagIds ?? [],
       };
 
       if (editingTaskId !== null) {
@@ -349,6 +464,100 @@ export default function TasksPage() {
           Organize your daily work and track your task progress.
         </p>
 
+        {/* Tag Management */}
+        <section className="mb-8 rounded-xl border border-gray-800 bg-gray-900 p-6">
+          <h2 className="mb-5 text-xl font-semibold">Manage Tags</h2>
+
+          <form
+            onSubmit={handleTagSubmit}
+            className="mb-6 flex flex-wrap gap-3"
+          >
+            <input
+              type="text"
+              value={tagName}
+              onChange={(e) => setTagName(e.target.value)}
+              placeholder="Enter tag name"
+              maxLength={30}
+              required
+              className="min-w-[200px] flex-1 rounded-lg border border-gray-700 bg-gray-950 px-4 py-3 outline-none focus:border-blue-500"
+            />
+
+            <input
+              type="color"
+              value={tagColor}
+              onChange={(e) => setTagColor(e.target.value)}
+              aria-label="Tag color"
+              className="h-12 w-16 cursor-pointer rounded-lg border border-gray-700 bg-gray-950 p-1"
+            />
+
+            <button
+              type="submit"
+              disabled={savingTag}
+              className="rounded-lg bg-blue-600 px-5 py-3 font-medium hover:bg-blue-700 disabled:opacity-50"
+            >
+              {savingTag
+                ? "Saving..."
+                : editingTagId !== null
+                  ? "Update Tag"
+                  : "Create Tag"}
+            </button>
+
+            {editingTagId !== null && (
+              <button
+                type="button"
+                onClick={() => {
+                  setEditingTagId(null);
+                  setTagName("");
+                  setTagColor("#64748b");
+                }}
+                className="rounded-lg bg-gray-700 px-4 py-3 hover:bg-gray-600"
+              >
+                Cancel
+              </button>
+            )}
+          </form>
+
+          <div className="flex flex-wrap gap-3">
+            {tags.map((tag) => (
+              <div
+                key={tag.id}
+                className="flex items-center gap-3 rounded-lg border border-gray-700 bg-gray-950 px-3 py-2"
+              >
+                <span
+                  className="h-3 w-3 rounded-full"
+                  style={{ backgroundColor: tag.color }}
+                />
+
+                <span className="text-sm font-medium">{tag.name}</span>
+
+                <span className="text-xs text-gray-500">
+                  {tag._count?.tasks ?? 0} tasks
+                </span>
+
+                <button
+                  type="button"
+                  onClick={() => handleEditTag(tag)}
+                  className="text-sm text-blue-400 hover:text-blue-300"
+                >
+                  Edit
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleDeleteTag(tag.id)}
+                  className="text-sm text-red-400 hover:text-red-300"
+                >
+                  Delete
+                </button>
+              </div>
+            ))}
+
+            {tags.length === 0 && (
+              <p className="text-sm text-gray-500">No tags created yet.</p>
+            )}
+          </div>
+        </section>
+
         {/* Task Form */}
         <section className="mb-8 rounded-xl border border-gray-800 bg-gray-900 p-6">
           <h2 className="mb-5 text-xl font-semibold">
@@ -417,6 +626,59 @@ export default function TasksPage() {
                 <option value="MEDIUM">Medium</option>
                 <option value="HIGH">High</option>
               </select>
+            </div>
+
+            {/* Tag Selection */}
+            <div>
+              <label className="mb-3 block text-sm font-medium">
+                Task Tags (Optional)
+              </label>
+
+              {tags.length === 0 ? (
+                <p className="text-sm text-gray-500">
+                  Create tags above to assign them to tasks.
+                </p>
+              ) : (
+                <div className="flex flex-wrap gap-3 rounded-lg border border-gray-700 bg-gray-950 p-4">
+                  {tags.map((tag) => {
+                    const selected = formData.tagIds?.includes(tag.id) ?? false;
+
+                    return (
+                      <label
+                        key={tag.id}
+                        className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm ${
+                          selected
+                            ? "border-blue-500 bg-blue-500/10"
+                            : "border-gray-700"
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={selected}
+                          onChange={(e) => {
+                            setFormData((prev) => ({
+                              ...prev,
+                              tagIds: e.target.checked
+                                ? [...(prev.tagIds ?? []), tag.id]
+                                : (prev.tagIds ?? []).filter(
+                                    (id) => id !== tag.id,
+                                  ),
+                            }));
+                          }}
+                          className="accent-blue-500"
+                        />
+
+                        <span
+                          className="h-3 w-3 rounded-full"
+                          style={{ backgroundColor: tag.color }}
+                        />
+
+                        {tag.name}
+                      </label>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
             {/* Project Selection */}
@@ -601,6 +863,32 @@ export default function TasksPage() {
                 <option value="HIGH">High</option>
               </select>
             </div>
+            <div>
+              <label
+                htmlFor="taskTag"
+                className="mb-2 block text-sm font-medium"
+              >
+                Tag
+              </label>
+
+              <select
+                id="taskTag"
+                value={selectedTagFilter}
+                onChange={(e) => {
+                  setSelectedTagFilter(e.target.value);
+                  setCurrentPage(1);
+                }}
+                className="w-full rounded-lg border border-gray-700 bg-gray-900 px-4 py-2.5 text-sm"
+              >
+                <option value="all">All Tags</option>
+
+                {tags.map((tag) => (
+                  <option key={tag.id} value={tag.id}>
+                    {tag.name}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
         </section>
 
@@ -660,6 +948,20 @@ export default function TasksPage() {
                         >
                           {task.completed ? "Completed" : "Pending"}
                         </span>
+
+                        {task.tags?.map((tag) => (
+                          <span
+                            key={tag.id}
+                            className="rounded-full px-3 py-1 text-xs font-medium"
+                            style={{
+                              backgroundColor: `${tag.color}20`,
+                              color: tag.color,
+                              border: `1px solid ${tag.color}50`,
+                            }}
+                          >
+                            {tag.name}
+                          </span>
+                        ))}
                       </div>
                     </div>
 

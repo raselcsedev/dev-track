@@ -1,5 +1,6 @@
 import { apiRequest } from "./client";
 export type TaskStatus = "TODO" | "IN_PROGRESS" | "DONE";
+import { Tag } from "./tags";
 // Task response from backend
 export interface Task {
   id: number;
@@ -14,6 +15,7 @@ export interface Task {
   projectId: number | null;
   milestoneId: number | null;
   priority: TaskPriority;
+  tags?: Tag[];
 }
 
 export interface TaskBoardResponse {
@@ -41,6 +43,7 @@ export interface GetTasksParams {
   page?: number;
   limit?: number;
   priority?: TaskPriority;
+  tagId?: number;
 }
 
 // Create task request payload
@@ -51,6 +54,7 @@ export interface CreateTaskPayload {
   projectId?: number | null;
   milestoneId?: number | null;
   priority?: TaskPriority;
+  tagIds?: number[];
 }
 
 // Update task request payload
@@ -83,8 +87,11 @@ export async function getTasks(
   }
 
   if (params.priority) {
-  query.set("priority", params.priority);
-}
+    query.set("priority", params.priority);
+  }
+  if (params.tagId !== undefined) {
+    query.set("tagId", String(params.tagId));
+  }
 
   if (params.page !== undefined) {
     query.set("page", String(params.page));
@@ -149,5 +156,3 @@ export async function updateTaskStatus(
 }
 
 export type TaskPriority = "LOW" | "MEDIUM" | "HIGH";
-
-

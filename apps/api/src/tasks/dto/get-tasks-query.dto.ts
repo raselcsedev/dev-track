@@ -51,4 +51,10 @@ export class GetTasksQueryDto {
   @Min(1)
   @Max(100)
   limit = 10;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  tagId?: number;
 }

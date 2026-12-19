@@ -15,6 +15,10 @@ describe('TasksService', () => {
     milestone: {
       findFirst: vi.fn(),
     },
+    tag: {
+      count: vi.fn(),
+      findFirst: vi.fn(),
+    },
     task: {
       create: vi.fn(),
       findMany: vi.fn(),
@@ -24,6 +28,7 @@ describe('TasksService', () => {
       count: vi.fn(),
     },
   };
+
   const activitiesMock = {
     create: vi.fn(),
   };
@@ -52,6 +57,7 @@ describe('TasksService', () => {
     expect(service).toBeDefined();
   });
 
+  // CREATE
   describe('create', () => {
     it('should create a new task', async () => {
       const userId = 2;
@@ -71,6 +77,7 @@ describe('TasksService', () => {
         projectId: null,
         milestoneId: null,
         userId,
+        tags: [],
         createdAt: new Date(),
         updatedAt: new Date(),
       };
@@ -89,10 +96,77 @@ describe('TasksService', () => {
           projectId: null,
           milestoneId: null,
         },
+        include: {
+          tags: true,
+        },
       });
 
       expect(result).toEqual(mockTask);
       expect(activitiesMock.create).not.toHaveBeenCalled();
+    });
+
+    it('should create a task with valid tags', async () => {
+      const userId = 2;
+      const tagIds = [1, 2];
+
+      prismaMock.tag.count.mockResolvedValue(2);
+
+      const mockTask = {
+        id: 1,
+        title: 'Task with tags',
+        userId,
+        tags: [
+          { id: 1, name: 'Frontend' },
+          { id: 2, name: 'Backend' },
+        ],
+      };
+
+      prismaMock.task.create.mockResolvedValue(mockTask);
+
+      const result = await service.create(userId, {
+        title: 'Task with tags',
+        tagIds,
+      });
+
+      expect(prismaMock.tag.count).toHaveBeenCalledWith({
+        where: {
+          id: { in: tagIds },
+          userId,
+        },
+      });
+
+      expect(prismaMock.task.create).toHaveBeenCalledWith({
+        data: {
+          title: 'Task with tags',
+          description: null,
+          dueDate: null,
+          priority: undefined,
+          projectId: null,
+          milestoneId: null,
+          userId,
+          tags: {
+            connect: [{ id: 1 }, { id: 2 }],
+          },
+        },
+        include: {
+          tags: true,
+        },
+      });
+
+      expect(result).toEqual(mockTask);
+    });
+
+    it('should reject invalid tag IDs when creating a task', async () => {
+      prismaMock.tag.count.mockResolvedValue(1);
+
+      await expect(
+        service.create(2, {
+          title: 'Invalid tag task',
+          tagIds: [1, 999],
+        }),
+      ).rejects.toThrow(BadRequestException);
+
+      expect(prismaMock.task.create).not.toHaveBeenCalled();
     });
 
     it('should reject a project belonging to another user', async () => {
@@ -151,6 +225,9 @@ describe('TasksService', () => {
           milestoneId: 10,
           userId: 2,
         },
+        include: {
+          tags: true,
+        },
       });
 
       expect(activitiesMock.create).toHaveBeenCalledWith(
@@ -193,6 +270,7 @@ describe('TasksService', () => {
     });
   });
 
+  // FIND ALL
   describe('findAll', () => {
     it('should return paginated tasks belonging to a user', async () => {
       const userId = 2;
@@ -226,6 +304,9 @@ describe('TasksService', () => {
         orderBy: { createdAt: 'desc' },
         skip: 0,
         take: 10,
+        include: {
+          tags: true,
+        },
       });
 
       expect(prismaMock.task.count).toHaveBeenCalledWith({
@@ -267,6 +348,9 @@ describe('TasksService', () => {
         orderBy: { createdAt: 'desc' },
         skip: 0,
         take: 10,
+        include: {
+          tags: true,
+        },
       });
     });
 
@@ -290,6 +374,9 @@ describe('TasksService', () => {
         orderBy: { createdAt: 'desc' },
         skip: 0,
         take: 10,
+        include: {
+          tags: true,
+        },
       });
 
       expect(prismaMock.task.count).toHaveBeenCalledWith({
@@ -333,6 +420,9 @@ describe('TasksService', () => {
         orderBy: { createdAt: 'desc' },
         skip: 0,
         take: 10,
+        include: {
+          tags: true,
+        },
       });
 
       expect(prismaMock.task.count).toHaveBeenCalledWith({
@@ -379,10 +469,78 @@ describe('TasksService', () => {
         orderBy: { createdAt: 'desc' },
         skip: 0,
         take: 10,
+        include: {
+          tags: true,
+        },
       });
     });
+    it('should filter tasks by tagId', async () => {
+      const userId = 2;
+      const tagId = 1;
+
+      prismaMock.tag.findFirst.mockResolvedValue({
+        id: tagId,
+        name: 'Frontend',
+        userId,
+      });
+
+      prismaMock.task.findMany.mockResolvedValue([]);
+      prismaMock.task.count.mockResolvedValue(0);
+
+      await service.findAll(userId, {
+        tagId,
+        page: 1,
+        limit: 10,
+      });
+
+      expect(prismaMock.tag.findFirst).toHaveBeenCalledWith({
+        where: {
+          id: tagId,
+          userId,
+        },
+      });
+
+      expect(prismaMock.task.findMany).toHaveBeenCalledWith({
+        where: {
+          userId,
+          tags: {
+            some: {
+              id: tagId,
+            },
+          },
+        },
+        orderBy: { createdAt: 'desc' },
+        skip: 0,
+        take: 10,
+        include: {
+          tags: true,
+        },
+      });
+    });
+    it('should reject filtering by another user tag', async () => {
+  prismaMock.tag.findFirst.mockResolvedValue(null);
+
+  await expect(
+    service.findAll(2, {
+      tagId: 999,
+      page: 1,
+      limit: 10,
+    }),
+  ).rejects.toThrow(BadRequestException);
+
+  expect(prismaMock.tag.findFirst).toHaveBeenCalledWith({
+    where: {
+      id: 999,
+      userId: 2,
+    },
   });
 
+  expect(prismaMock.task.findMany).not.toHaveBeenCalled();
+  expect(prismaMock.task.count).not.toHaveBeenCalled();
+});
+  });
+
+  // FIND ONE
   describe('findOne', () => {
     it('should return a task when found', async () => {
       const mockTask = {
@@ -419,6 +577,7 @@ describe('TasksService', () => {
     });
   });
 
+  // UPDATE
   describe('update', () => {
     it('should update a task successfully', async () => {
       const updateTaskDto = {
@@ -470,6 +629,9 @@ describe('TasksService', () => {
           completed: true,
           status: 'DONE',
           priority: 'HIGH',
+        },
+        include: {
+          tags: true,
         },
       });
 
@@ -605,6 +767,9 @@ describe('TasksService', () => {
           projectId: 5,
           milestoneId: null,
         },
+        include: {
+          tags: true,
+        },
       });
 
       expect(result).toEqual(updatedTask);
@@ -630,6 +795,7 @@ describe('TasksService', () => {
     });
   });
 
+  // REMOVE
   describe('remove', () => {
     it('should delete a task successfully', async () => {
       const mockTask = {
@@ -675,6 +841,7 @@ describe('TasksService', () => {
     });
   });
 
+  // GET BOARD
   describe('getBoard', () => {
     it('should return tasks grouped by status for a user', async () => {
       const tasks = [
@@ -708,6 +875,9 @@ describe('TasksService', () => {
       expect(prismaMock.task.findMany).toHaveBeenCalledWith({
         where: { userId: 2 },
         orderBy: { updatedAt: 'desc' },
+        include: {
+          tags: true,
+        },
       });
 
       expect(result).toEqual({
@@ -730,6 +900,7 @@ describe('TasksService', () => {
     });
   });
 
+  // UPDATE STATUS
   describe('updateStatus', () => {
     it('should update task status to IN_PROGRESS', async () => {
       const existingTask = {
@@ -751,6 +922,9 @@ describe('TasksService', () => {
 
       expect(prismaMock.task.findFirst).toHaveBeenCalledWith({
         where: { id: 1, userId: 2 },
+        include: {
+          tags: true,
+        },
       });
 
       expect(prismaMock.task.update).toHaveBeenCalledWith({
@@ -763,6 +937,7 @@ describe('TasksService', () => {
 
       expect(result).toEqual(updatedTask);
     });
+
     it('should update task status to IN_PROGRESS and create activity', async () => {
       const existingTask = {
         id: 1,
