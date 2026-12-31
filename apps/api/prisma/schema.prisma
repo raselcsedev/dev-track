@@ -32,6 +32,7 @@ model User {
   projects   Project[]
   activities Activity[]
   tags       Tag[]
+  comments Comment[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -45,6 +46,7 @@ model Task {
   status      TaskStatus   @default(TODO)
   priority    TaskPriority @default(MEDIUM)
   dueDate     DateTime?
+  comments Comment[]
 
   userId Int
   user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -135,6 +137,23 @@ model Tag {
   updatedAt DateTime @updatedAt
 
   @@unique([userId, name])
+  @@index([userId])
+}
+
+model Comment {
+  id      Int    @id @default(autoincrement())
+  content String @db.Text
+
+  taskId Int
+  task   Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([taskId, createdAt])
   @@index([userId])
 }
 

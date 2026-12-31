@@ -48,6 +48,11 @@ export type Milestone = Prisma.MilestoneModel
  */
 export type Tag = Prisma.TagModel
 /**
+ * Model Comment
+ * 
+ */
+export type Comment = Prisma.CommentModel
+/**
  * Model Activity
  * 
  */

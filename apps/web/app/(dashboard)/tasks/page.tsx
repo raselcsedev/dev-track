@@ -19,6 +19,7 @@ import {
 } from "@/lib/api/projects";
 import DateTimePicker from "@/components/ui/date-time-picker";
 import { getTags, createTag, updateTag, deleteTag, Tag } from "@/lib/api/tags";
+import TaskComments from "@/components/tasks/task-comments";
 export default function TasksPage() {
   const router = useRouter();
 
@@ -479,7 +480,7 @@ export default function TasksPage() {
               placeholder="Enter tag name"
               maxLength={30}
               required
-              className="min-w-[200px] flex-1 rounded-lg border border-gray-700 bg-gray-950 px-4 py-3 outline-none focus:border-blue-500"
+              className="min-w-50 flex-1 rounded-lg border border-gray-700 bg-gray-950 px-4 py-3 outline-none focus:border-blue-500"
             />
 
             <input
@@ -1025,6 +1026,7 @@ export default function TasksPage() {
                     <p className="mt-4 text-xs text-gray-500">
                       Task ID: {task.id}
                     </p>
+                    <TaskComments taskId={task.id} />
                   </div>
                 );
               })}

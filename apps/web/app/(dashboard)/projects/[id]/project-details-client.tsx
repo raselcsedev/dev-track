@@ -810,6 +810,7 @@ export default function ProjectDetailsClient({
                     >
                       {task.priority} Priority
                     </span>
+                    
                     <span
                       className={`w-fit rounded-full px-3 py-1 text-xs font-medium ${getTaskStatusStyle(task.status)}`}
                     >

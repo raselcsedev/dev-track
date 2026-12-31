@@ -30,6 +30,7 @@ import { DashboardModule } from './dashboard/dashboard.module.js';
 import { MilestonesModule } from './milestones/milestones.module.js';
 import { ActivitiesModule } from './activities/activities.module.js';
 import { TagsModule } from './tags/tags.module.js';
+import { CommentsModule } from './comments/comments.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -52,6 +53,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     MilestonesModule,
     ActivitiesModule,
     TagsModule,
+    CommentsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
